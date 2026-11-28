@@ -507,9 +507,9 @@ function newPrescriptionMarkup(page=s.page){
     h+=newButton('NEXT','next',745.103,347.458,page==='14',[67,70],true);
   }else if(consent){
     h+=prescriptionGradientLayers().replace(img(A.workbenchBackground,52,0,874,428,'bg'),'');
-    h+=text(page==='15'?'DO YOU AGREE TO<br>TEST IT ON YOU?':'Thank you<br>for Prescribing',page==='15'?529:514,page==='15'?161:262,264,64,'new-consent-copy');
+    h+=text(page==='15'?'DO YOU AGREE TO<br>TEST IT ON YOU?':'Thank you<br>for Prescribing',529,161,264,64,'new-consent-copy');
     if(page==='15')h+=newButton('YES','ar',538,241.458,false,[134,69])+newButton('NO','decline',649,241.458,false,[134,69]);
-    else h+=newButton('TEST IT','ar',579,343,false,[140,69]);
+    else h+=newButton('TEST IT','ar',591,241.458,false,[140,69]);
   }
   return h;
 }
