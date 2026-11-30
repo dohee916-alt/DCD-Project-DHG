@@ -35,12 +35,12 @@
 .headline-white{color:#fff}
 .doto{color:#d83a00}
 .guide-copy{color:#fff}
-.bottle-label{color:#000}
+.bottle-label{color:#2e2924}
 .wave{color:#d83a00}
-.paper-head,.paper-section{color:#2b333d}
+.paper-head,.paper-section{color:#303941}
 .dose,.paper-prompt,.signature-guide{color:#d83a00}
 .page-12 .options{color:#2e2924}
-.page-13 .options,.page-14 .options,.page-14done .options{color:#2b333d}
+.page-13 .options,.page-14 .options,.page-14done .options{color:#303941}
 .page-15 .consent-copy{color:#d83a00}
 .page-16 .consent-copy{color:#f9f6f2}
 .glass.gray{color:#fff}
@@ -291,7 +291,7 @@
 
 /* WEB04 and WEB07 values from their current Figma layers. */
 .workbench-count{color:#2e2924!important;font-family:"Source Sans 3",Helvetica,sans-serif!important;font-size:10px!important;line-height:14px!important;font-weight:400!important;text-align:center!important}
-.bottle-label{color:#000!important;font-family:Doto,"Source Sans 3",sans-serif!important;font-size:10px!important;line-height:12px!important;font-weight:900!important;font-variation-settings:"ROND" 0,"wght" 900!important;text-align:left!important}
+.bottle-label{color:#2e2924!important;font-family:Doto,"Source Sans 3",sans-serif!important;font-size:10px!important;line-height:12px!important;font-weight:900!important;font-variation-settings:"ROND" 0,"wght" 900!important;text-align:left!important}
 /* Native NEW WEB 7 PNG includes saturation -0.52, temperature -0.35 and 80% layer alpha. */
 .syringe-2d .syringe-barrel{opacity:1;filter:none!important}
 .workbench-pack{z-index:2;overflow:visible}
@@ -317,21 +317,21 @@
 .new-pack-foil{z-index:0}
 .new-pack-figure{z-index:1}
 .new-pack-clear{z-index:2;opacity:.7}
-.new-prescription-title{z-index:5;writing-mode:vertical-rl;transform:rotate(180deg);text-align:right;font:700 25px/32px 'Source Sans 3',"Source Sans 3",sans-serif;color:#2b333d;opacity:.9;white-space:nowrap}
-.new-brand-name{z-index:5;font:700 15px/18px 'Source Sans 3',"Source Sans 3",sans-serif;color:#2b333d}
-.new-ticker{z-index:6;overflow:hidden;color:#2b333d;pointer-events:none}
+.new-prescription-title{z-index:5;writing-mode:vertical-rl;transform:rotate(180deg);text-align:right;font:700 25px/32px 'Source Sans 3',"Source Sans 3",sans-serif;color:#303941;opacity:.9;white-space:nowrap}
+.new-brand-name{z-index:5;font:700 15px/18px 'Source Sans 3',"Source Sans 3",sans-serif;color:#303941}
+.new-ticker{z-index:6;overflow:hidden;color:#303941;pointer-events:none}
 .new-ticker-track{position:absolute;left:0;width:25px;will-change:translate}
 .new-ticker-track span{display:block;width:25px;height:max-content;writing-mode:vertical-rl;white-space:nowrap;font:700 12px/18px 'Source Sans 3',"Source Sans 3",sans-serif;text-align:start}
 .new-ticker.reverse .new-ticker-track span{transform:rotate(180deg)}
 .new-prescription-dose{z-index:6;color:#d83a00;font:700 15px/18px "Source Sans 3",sans-serif}
 .new-prescription-dose{white-space:nowrap}
-.new-section-title{z-index:6;color:#2b333d;font:400 12px/15px "Source Sans 3",sans-serif}
+.new-section-title{z-index:6;color:#303941;font:400 12px/15px "Source Sans 3",sans-serif}
 .new-section-prompt{z-index:6;color:#2e2924;font:900 10px/12px Doto,"Source Sans 3",sans-serif;animation:blink 1s steps(1,end) infinite}
 .new-options{z-index:7;display:grid;grid-template-rows:repeat(8,24px);font:400 12px/24px "Source Sans 3",sans-serif;color:#2e2924;pointer-events:auto}
 .new-options label{position:relative;display:flex;align-items:center;gap:7px;white-space:nowrap;cursor:pointer}
 .new-checked-asset{position:absolute;left:-22.336px;top:-4.945px;width:57px;height:57px;display:none;pointer-events:none;object-fit:fill}
 .new-options input:checked+.new-checked-asset{display:block}
-.new-options input{appearance:none;width:12px;height:12px;margin:0;border:1px solid #2b333d;background:transparent;flex:none;cursor:pointer}
+.new-options input{appearance:none;width:12px;height:12px;margin:0;border:1px solid #303941;background:transparent;flex:none;cursor:pointer}
 .new-options input:checked{background:#d83a00;border-color:#d83a00}
 .new-ui-button{z-index:9;padding:0;border:0;background:transparent;pointer-events:auto}
 .new-ui-button img{display:block;width:100%;height:100%;object-fit:fill}
@@ -345,7 +345,7 @@
 .page-15 .new-orange-tint{animation:newTintIn 1s ease-out both}
 .page-16 .new-orange-tint{opacity:1;background:#e94807}
 @keyframes newTintIn{from{opacity:0}to{opacity:1}}
-.new-consent-copy{z-index:7;color:#000;font:700 25px/32px 'Source Sans 3',"Source Sans 3",sans-serif;letter-spacing:0;text-align:center}
+.new-consent-copy{z-index:7;color:#2e2924;font:700 25px/32px 'Source Sans 3',"Source Sans 3",sans-serif;letter-spacing:0;text-align:center}
 
 .poster-word{z-index:3;object-fit:contain;opacity:.40}
 
@@ -1639,7 +1639,7 @@ canvas.figure{object-fit:contain!important}
 }
 #stage .ar-immersive[data-ar-frame="AR3-1"] .ar-copy{
  
- font:700 25px/32px "Source Sans 3",sans-serif;color:#000;
+ font:700 25px/32px "Source Sans 3",sans-serif;color:#2e2924;
 }
 #stage .ar-immersive[data-ar-frame="AR4"] .ar-copy{
  display:none;
@@ -1693,7 +1693,7 @@ canvas.figure{object-fit:contain!important}
 #stage .ar-immersive .ar-stigma-message{
  display:none;z-index:12;
  box-sizing:border-box;pointer-events:none;
- text-align:center;letter-spacing:0;color:#000;
+ text-align:center;letter-spacing:0;color:#2e2924;
 }
 #stage .ar-immersive[data-ar-frame="AR4"] .ar-stigma-message{
  display:block;
@@ -1704,25 +1704,25 @@ canvas.figure{object-fit:contain!important}
 #stage .ar-immersive[data-ar-frame="AR4"] .ar-stigma-heading{
  display:block;
  font:700 25px/32px "Source Sans 3",sans-serif;
- color:#000;text-align:center;
+ color:#2e2924;text-align:center;
 }
 #stage .ar-immersive[data-ar-frame="AR5-2"] .ar-stigma-heading{
  display:block;
  font:700 25px/32px "Source Sans 3",sans-serif;
- color:#000;text-align:center;
+ color:#2e2924;text-align:center;
 }
 #stage .ar-immersive[data-ar-frame="AR4"] .ar-stigma-typed{
  display:block;
  
  font:700 18px/23px "Turret Road","Source Sans 3",sans-serif;
- color:#000;text-align:center;white-space:pre-line;
+ color:#2e2924;text-align:center;white-space:pre-line;
  word-break:keep-all;overflow-wrap:normal;
 }
 #stage .ar-immersive[data-ar-frame="AR5-2"] .ar-stigma-typed{
  display:block;
  
  font:700 18px/23px "Turret Road","Source Sans 3",sans-serif;
- color:#000;text-align:center;white-space:pre-line;
+ color:#2e2924;text-align:center;white-space:pre-line;
  word-break:keep-all;overflow-wrap:normal;
 }
 /* AR4 / AR5-2 stigma whisper: one cycle per phrase, synchronized with
@@ -1787,9 +1787,9 @@ canvas.figure{object-fit:contain!important}
 /* WEB12–15 and initial AR fixed Figma variants, 2026-11-17.
    Landscape coordinates are converted from portrait node bounds (x=y,
    y=428-x-width); do not add the scene's 52px origin a second time. */
-.new-prescription-triangle{z-index:5;color:#2b333d;opacity:.90;pointer-events:none}
+.new-prescription-triangle{z-index:5;color:#303941;opacity:.90;pointer-events:none}
 .page-15 .new-prescription-triangle,.page-16 .new-prescription-triangle{color:#2e2924}
-.new-pack-dose{z-index:3;color:#2b333d;font:900 7px/9px Doto,"Source Sans 3",sans-serif;font-variation-settings:"ROND" 0,"wght" 900;text-align:center;mix-blend-mode:color-dodge;pointer-events:none;white-space:nowrap}
+.new-pack-dose{z-index:3;color:#303941;font:900 7px/9px Doto,"Source Sans 3",sans-serif;font-variation-settings:"ROND" 0,"wght" 900;text-align:center;mix-blend-mode:color-dodge;pointer-events:none;white-space:nowrap}
 .page-14 .new-ticker-track span,.page-14done .new-ticker-track span{line-height:15px}
 .dcd-ar-handoff-stage .ar-press-copy{visibility:hidden}
 .ar-fixed-gradient{position:absolute;pointer-events:none;mix-blend-mode:multiply}
@@ -1801,7 +1801,7 @@ canvas.figure{object-fit:contain!important}
 .ar-fixed-base-tint{position:absolute;inset:0;background:#d83a00;mix-blend-mode:color;pointer-events:none}
 
 /* Fixed native bounds: checkbox rows begin at y=101, label x=551. */
-.page-13 .new-options{color:#2b333d}
+.page-13 .new-options{color:#303941}
 #stage.page-ar .ar-press-copy{font-weight:900!important;font-variation-settings:"ROND" 0,"wght" 900!important;}
 
 /* Reel progress: remove baked static artwork only at the Figma bar strip. */
@@ -1879,7 +1879,7 @@ canvas.figure{object-fit:contain!important}
 }
 
 /* Match the central dose's etched color-dodge type. Only STRONG is warm gold. */
-.new-pack-dose.pack-intensity{color:#2b333d;mix-blend-mode:color-dodge;}
+.new-pack-dose.pack-intensity{color:#303941;mix-blend-mode:color-dodge;}
 .new-pack-dose.pack-intensity-strong{color:#554326;}
 
 /* Signature-only SVG compatibility: render the Figma shadow outside the image filter graph. */
@@ -1930,7 +1930,7 @@ canvas.figure{object-fit:contain!important}
 .ar-receipt-sections{position:absolute;left:57px;top:220.5px;width:216px}
 .ar-receipt-rule{width:211px;height:0;border-top:.3px solid #000;margin-left:3.5px;margin-bottom:10.5px}
 .ar-receipt-heading{margin-left:4px;height:18px;font:400 10px/18px "Source Sans 3",sans-serif;margin-bottom:3px;white-space:nowrap}
-.ar-receipt-row{height:18px;font:700 10px/18px "Source Sans 3",sans-serif;white-space:nowrap;color:#2b333d}
+.ar-receipt-row{height:18px;font:700 10px/18px "Source Sans 3",sans-serif;white-space:nowrap;color:#303941}
 .ar-receipt-heading+.ar-receipt-row{margin-top:0}
 .ar-receipt-sections{--side-rule-y:60.5px}
 .ar-receipt-rule{position:absolute;left:0;top:0;margin-bottom:0}
@@ -1943,7 +1943,7 @@ canvas.figure{object-fit:contain!important}
 .ar-receipt-side-lines{position:absolute;top:calc(var(--side-rule-y) + 31px);left:0;width:216px}
 
 .ar-receipt-new{color:#d83a00;transition:color .24s ease}
-.ar-receipt-new.ar-receipt-typed{color:#2b333d}
+.ar-receipt-new.ar-receipt-typed{color:#303941}
 #stage .ar-immersive[data-ar-frame="AR5-1"] .ar-copy{color:#fff!important;white-space:nowrap;font:700 25px/32px "Source Sans 3",sans-serif}
 #stage .ar-immersive[data-ar-frame="AR5-1"] .ar-flow-choices{left:91px!important;top:815.60px!important;width:245px!important;height:49px!important}
 #stage .ar-immersive[data-ar-frame="AR5-1"] .ar-choice.yes{display:block!important;left:0!important}
