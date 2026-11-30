@@ -39,7 +39,7 @@
 .wave{color:#d83a00}
 .paper-head,.paper-section{color:#2b333d}
 .dose,.paper-prompt,.signature-guide{color:#d83a00}
-.page-12 .options{color:#2e2924}
+.page-12 .options{color:#2b333d}
 .page-13 .options,.page-14 .options,.page-14done .options{color:#2b333d}
 .page-15 .consent-copy{color:#d83a00}
 .page-16 .consent-copy{color:#f9f6f2}
@@ -50,7 +50,7 @@
 .page-02 .glass.big{pointer-events:auto;z-index:10;left:132px!important;top:453px!important;width:166px!important;height:60px!important;padding:0;border:0;border-radius:145px;font-family:"Source Sans 3",sans-serif;font-size:20px;font-weight:700;line-height:24px;color:#fff;background:linear-gradient(180deg,#ea5a06 0%,#f2ddda 50.48%,#e0480a 100%);box-shadow:0 11px 22px rgba(214,77,15,.14),0 0 6px rgba(255,186,145,.91);backdrop-filter:none;-webkit-backdrop-filter:none;isolation:isolate}.page-02 .glass.big::before{content:"";position:absolute;inset:1.5px;border-radius:inherit;background:radial-gradient(ellipse at 50% 42%,rgba(255,99,12,.97) 0%,rgba(255,145,66,.91) 38%,rgba(255,186,145,.91) 70%,rgba(255,237,224,.96) 100%);border:1px solid rgba(255,242,227,.3);z-index:0;pointer-events:none}.page-02 .glass.big::after{content:"";position:absolute;inset:0;border-radius:inherit;border:.5px solid transparent;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,212,178,.8) 33%,rgba(255,255,255,.58)) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:exclude;z-index:1;pointer-events:none}.page-02 .glass.big>span{position:relative;z-index:2;display:inline-block;color:#fff;opacity:1}
 .page-02 .oops{left:105px!important;top:109px!important;width:80px!important;height:30px!important;text-align:left!important;transform:rotate(-11.06deg)!important;transform-origin:center!important}
 .page-02 .oops{animation:fall .85s cubic-bezier(.3,1.5,.6,1) both}.page-02 .result-top{animation:reveal .35s .15s both}.page-02 .result-bottom{animation:reveal .45s 1.8s both}.page-02 .glass.big{animation:reveal .5s 3.1s both}
-.workbench-count{font-family:"Source Sans 3",Helvetica,sans-serif;font-size:11px;font-weight:700;line-height:14px;color:#2e2924;text-align:left;letter-spacing:0}
+.workbench-count{font-family:"Source Sans 3",Helvetica,sans-serif;font-size:11px;font-weight:700;line-height:14px;color:#2b333d;text-align:left;letter-spacing:0}
 .model-host{overflow:hidden;background:transparent}.model-host canvas{display:block;width:100%;height:100%;pointer-events:none}
 .model-host[data-model-error="true"]::after{content:"3D model failed to load";position:absolute;inset:0;display:grid;place-items:center;color:#c42700;font:700 14px "Source Sans 3",sans-serif;pointer-events:none}
 .page-02 .glass.big::before{z-index:0}.page-02 .glass.big::after{z-index:1}.page-02 .glass.big>span{position:relative;z-index:2;display:inline-block;color:#fff!important;opacity:1!important}
@@ -290,7 +290,7 @@
 @keyframes packedLetterWaveFigma{0%,42%,100%{translate:0 0}21%{translate:0 -5px}}
 
 /* WEB04 and WEB07 values from their current Figma layers. */
-.workbench-count{color:#2e2924!important;font-family:"Source Sans 3",Helvetica,sans-serif!important;font-size:10px!important;line-height:14px!important;font-weight:400!important;text-align:center!important}
+.workbench-count{color:#2b333d!important;font-family:"Source Sans 3",Helvetica,sans-serif!important;font-size:10px!important;line-height:14px!important;font-weight:400!important;text-align:center!important}
 .bottle-label{color:#2B333D!important;font-family:Doto,"Source Sans 3",sans-serif!important;font-size:10px!important;line-height:12px!important;font-weight:900!important;font-variation-settings:"ROND" 0,"wght" 900!important;text-align:left!important}
 /* Native NEW WEB 7 PNG includes saturation -0.52, temperature -0.35 and 80% layer alpha. */
 .syringe-2d .syringe-barrel{opacity:1;filter:none!important}
@@ -326,8 +326,8 @@
 .new-prescription-dose{z-index:6;color:#d83a00;font:700 15px/18px "Source Sans 3",sans-serif}
 .new-prescription-dose{white-space:nowrap}
 .new-section-title{z-index:6;color:#2b333d;font:400 12px/15px "Source Sans 3",sans-serif}
-.new-section-prompt{z-index:6;color:#2e2924;font:900 10px/12px Doto,"Source Sans 3",sans-serif;animation:blink 1s steps(1,end) infinite}
-.new-options{z-index:7;display:grid;grid-template-rows:repeat(8,24px);font:400 12px/24px "Source Sans 3",sans-serif;color:#2e2924;pointer-events:auto}
+.new-section-prompt{z-index:6;color:#2b333d;font:900 10px/12px Doto,"Source Sans 3",sans-serif;animation:blink 1s steps(1,end) infinite}
+.new-options{z-index:7;display:grid;grid-template-rows:repeat(8,24px);font:400 12px/24px "Source Sans 3",sans-serif;color:#2b333d;pointer-events:auto}
 .new-options label{position:relative;display:flex;align-items:center;gap:7px;white-space:nowrap;cursor:pointer}
 .new-checked-asset{position:absolute;left:-22.336px;top:-4.945px;width:57px;height:57px;display:none;pointer-events:none;object-fit:fill}
 .new-options input:checked+.new-checked-asset{display:block}
@@ -369,7 +369,7 @@
 .poster-gradient-c{display:none!important} /* New15 Group 4 omits the third MULTIPLY gradient. */
 .poster-gradient-d{left:-48px;top:0;mix-blend-mode:lighten;background:linear-gradient(206.26252277234065deg,rgba(255,255,255,.8) 13.526%,rgba(255,255,255,0) 37.155%,rgba(158,42,0,0) 93.712%)}
 
-.page-15 .new-prescription-title,.page-16 .new-prescription-title{color:#2e2924}
+.page-15 .new-prescription-title,.page-16 .new-prescription-title,.page-15 .new-brand-name,.page-16 .new-brand-name,.page-15 .new-ticker,.page-16 .new-ticker{color:#2e2924}
 .phase-typing .new-section-title,.phase-typing .new-section-prompt{overflow:hidden;white-space:nowrap;clip-path:inset(0 100% 0 0);animation:typeReveal .5s steps(28,end) both}
 .phase-typing .new-section-prompt{animation-delay:.42s}
 .phase-typing .new-options label{clip-path:inset(0 100% 0 0);animation:typeReveal .25s steps(25,end) both;animation-delay:calc(.85s + var(--line-index) * .12s)}
@@ -382,7 +382,7 @@
 .gesture-left{--gx:-69px;--gy:-111px}
 .gesture-right{--gx:90px;--gy:99px}
 .new-options input:checked{border-color:transparent;background:transparent;box-shadow:none}
-.page-01 .guide-copy,.poster-click-guide,.new-section-prompt,.new-signature-guide,.pack-guide-copy,.packed-copy.wave,.workbench-guide,.rotate-guide{color:#2e2924!important}
+.new-section-prompt,.new-signature-guide,.pack-guide-copy,.packed-copy.wave,.workbench-guide,.rotate-guide{color:#2b333d!important}
 .workbench-guide{font-size:10px!important;line-height:12px!important;font-weight:900!important;font-variation-settings:"ROND" 0,"wght" 900!important}
 .page-15 .new-orange-tint{opacity:1;background:#d83a00;animation:newTintIn 1.25s ease-out both}
 .page-16 .new-orange-tint{opacity:1;background:#d83a00}
@@ -452,7 +452,7 @@ canvas.figure{object-fit:contain!important}
 .ar-camera-retry{position:absolute;z-index:12;left:54px;bottom:38px;width:320px;min-height:48px;border:2px solid #fff;border-radius:24px;background:#d83a00;color:#fff;font:900 18px Doto,"Source Sans 3",sans-serif;cursor:pointer}
 .ar-camera-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#d8e6f1}
 .ar-camera-wash{position:absolute;inset:0;background:rgba(216,230,241,.2);pointer-events:none}
-.ar-face-copy{z-index:4;color:#2e2924;font-size:22px;line-height:30px;font-weight:900}
+.ar-face-copy{z-index:4;color:#2b333d;font-size:22px;line-height:30px;font-weight:900}
 .ar-face-ring{z-index:4}
 
 /* Exact Figma hand guides: one moving image per guide; fade 70% to 30%, then jump to the start. */
@@ -473,7 +473,7 @@ canvas.figure{object-fit:contain!important}
 .page-arOpen .ar-open-final{animation:arFinal .38s .30s steps(1,end) both}
 .page-arOpen .ar-intact-clear,.page-arOpen .ar-intact-foil{animation:arIntactAway .32s .22s ease-in forwards}
 .page-arOpen .ar-pack-doll{animation:arDollRelease .26s .28s ease-in forwards}
-.ar-camera-status{position:absolute;left:32px;right:32px;bottom:108px;text-align:center;color:#2e2924;font:700 18px/24px Doto,"Source Sans 3",sans-serif;z-index:11;pointer-events:none}
+.ar-camera-status{position:absolute;left:32px;right:32px;bottom:108px;text-align:center;color:#2b333d;font:700 18px/24px Doto,"Source Sans 3",sans-serif;z-index:11;pointer-events:none}
 .page-arFace .ar-camera-video:not([src]){background:#d8e6f1}
 
 
@@ -1344,11 +1344,11 @@ canvas.figure{object-fit:contain!important}
 }/* AR4–AR7 top guidance: orange on the blue field, never black. */
 
 /* Verified against actual Figma text fills:
-   WEB normal Doto + AR3/AR6/AR7: #2e2924 (node 334:1734, 640:922).
+   WEB normal Doto + AR3/AR6/AR7: #2b333d (node 334:1734, 640:922).
    Guide / poster pack CTA: #f9f6f2 (nodes 607:405 and 607:472).
    AR initial pack prompt: #f9f6f2 (node 636:402).
    Do not globally force black over the original ivory CTA. */
-.doto{color:#2e2924!important;line-height:1.08!important;}
+.doto{color:#2b333d!important;line-height:1.08!important;}
 #stage .poster-click-guide,
 #stage.page-01 .guide-copy{color:#f9f6f2!important;line-height:28px!important;}
 #stage .ar-press-copy{color:#f9f6f2!important;line-height:24px!important;}/* Tighter two-line AR heading while keeping existing size and position. */
@@ -1634,7 +1634,7 @@ canvas.figure{object-fit:contain!important}
 }
 #stage .ar-immersive[data-ar-frame="AR3"] .ar-copy{
  
- font:900 16px/28px Doto,"Source Sans 3",sans-serif;color:#2e2924;
+ font:900 16px/28px Doto,"Source Sans 3",sans-serif;color:#2b333d;
  font-variation-settings:"ROND" 0,"wght" 900;
 }
 #stage .ar-immersive[data-ar-frame="AR3-1"] .ar-copy{
@@ -1657,12 +1657,12 @@ canvas.figure{object-fit:contain!important}
 }
 #stage .ar-immersive[data-ar-frame="AR6"] .ar-copy{
  
- font:900 16px/28px Doto,"Source Sans 3",sans-serif;color:#2e2924;
+ font:900 16px/28px Doto,"Source Sans 3",sans-serif;color:#2b333d;
  font-variation-settings:"ROND" 0,"wght" 900;
 }
 #stage .ar-immersive[data-ar-frame="AR7"] .ar-copy{
  
- font:900 16px/28px Doto,"Source Sans 3",sans-serif;color:#2e2924;
+ font:900 16px/28px Doto,"Source Sans 3",sans-serif;color:#2b333d;
  font-variation-settings:"ROND" 0,"wght" 900;
 }
 #stage .ar-immersive[data-ar-frame="AR8"] .ar-copy{
@@ -1693,7 +1693,7 @@ canvas.figure{object-fit:contain!important}
 #stage .ar-immersive .ar-stigma-message{
  display:none;z-index:12;
  box-sizing:border-box;pointer-events:none;
- text-align:center;letter-spacing:0;color:#2E2924;
+ text-align:center;letter-spacing:0;color:#2B333D;
 }
 #stage .ar-immersive[data-ar-frame="AR4"] .ar-stigma-message{
  display:block;
@@ -1704,25 +1704,25 @@ canvas.figure{object-fit:contain!important}
 #stage .ar-immersive[data-ar-frame="AR4"] .ar-stigma-heading{
  display:block;
  font:700 25px/32px "Source Sans 3",sans-serif;
- color:#2E2924;text-align:center;
+ color:#2B333D;text-align:center;
 }
 #stage .ar-immersive[data-ar-frame="AR5-2"] .ar-stigma-heading{
  display:block;
  font:700 25px/32px "Source Sans 3",sans-serif;
- color:#2E2924;text-align:center;
+ color:#2B333D;text-align:center;
 }
 #stage .ar-immersive[data-ar-frame="AR4"] .ar-stigma-typed{
  display:block;
  
  font:700 18px/23px "Turret Road","Source Sans 3",sans-serif;
- color:#2E2924;text-align:center;white-space:pre-line;
+ color:#2B333D;text-align:center;white-space:pre-line;
  word-break:keep-all;overflow-wrap:normal;
 }
 #stage .ar-immersive[data-ar-frame="AR5-2"] .ar-stigma-typed{
  display:block;
  
  font:700 18px/23px "Turret Road","Source Sans 3",sans-serif;
- color:#2E2924;text-align:center;white-space:pre-line;
+ color:#2B333D;text-align:center;white-space:pre-line;
  word-break:keep-all;overflow-wrap:normal;
 }
 /* AR4 / AR5-2 stigma whisper: one cycle per phrase, synchronized with
@@ -1835,7 +1835,7 @@ canvas.figure{object-fit:contain!important}
 /* Experimental surround climax: existing type and cloth stay unchanged. */
 #stage .ar-surround-stigmas{position:absolute;inset:0;z-index:11;pointer-events:none;overflow:hidden;display:none}
 #stage .ar-surround-stigmas.active{display:block}
-#stage .ar-surround-phrase{position:absolute;display:block;font:700 var(--size,23px)/1.1 "Turret Road","Source Sans 3",sans-serif;color:#2E2924;letter-spacing:.4px;text-align:center;text-wrap:balance;opacity:0;animation:dcdSurroundPhrase 2.35s cubic-bezier(.2,.65,.25,1) both}
+#stage .ar-surround-phrase{position:absolute;display:block;font:700 var(--size,23px)/1.1 "Turret Road","Source Sans 3",sans-serif;color:#2B333D;letter-spacing:.4px;text-align:center;text-wrap:balance;opacity:0;animation:dcdSurroundPhrase 2.35s cubic-bezier(.2,.65,.25,1) both}
 @keyframes dcdSurroundPhrase{
  0%{opacity:0;transform:translate(var(--drift),9px) rotate(var(--angle)) scale(.93);filter:blur(7px);letter-spacing:2.2px}
  18%,37%{opacity:.94;transform:translate(0,0) rotate(var(--angle)) scale(1);filter:blur(0);letter-spacing:.4px}
@@ -1921,7 +1921,7 @@ canvas.figure{object-fit:contain!important}
 .ar-receipt-native-clear{z-index:2;opacity:.7}
 #stage .ar-immersive[data-ar-frame="AR5-1"] .ar-receipt-yes .ar-receipt-pack{z-index:4}
 #stage .ar-immersive[data-ar-frame="AR5-1"].ar-receipt-yes .ar-receipt-pack{z-index:4}
-.ar-receipt-print{position:absolute;inset:0;z-index:2;color:#2e2924;font:400 10px/18px "Source Sans 3",sans-serif;text-align:left}
+.ar-receipt-print{position:absolute;inset:0;z-index:2;color:#2b333d;font:400 10px/18px "Source Sans 3",sans-serif;text-align:left}
 .ar-receipt-icon{position:absolute;left:150px;top:90px;width:37px;height:37px}
 .ar-receipt-title{position:absolute;left:121px;top:134px;width:91px;height:22px;font:400 12px/21.6px "Source Sans 3",sans-serif;white-space:nowrap}
 .ar-receipt-dose{position:absolute;left:61px;top:176px;width:137px;height:36px;white-space:nowrap;font-size:7px;line-height:10px}
@@ -1944,7 +1944,7 @@ canvas.figure{object-fit:contain!important}
 
 .ar-receipt-new{color:#d83a00;transition:color .24s ease}
 .ar-receipt-new.ar-receipt-typed{color:#2b333d}
-#stage .ar-immersive[data-ar-frame="AR5-1"] .ar-copy{color:#fff!important;white-space:nowrap;font:700 25px/32px "Source Sans 3",sans-serif}
+#stage .ar-immersive[data-ar-frame="AR5-1"] .ar-copy{color:#f9f6f2!important;white-space:nowrap;font:700 25px/32px "Source Sans 3",sans-serif}
 #stage .ar-immersive[data-ar-frame="AR5-1"] .ar-flow-choices{left:91px!important;top:815.60px!important;width:245px!important;height:49px!important}
 #stage .ar-immersive[data-ar-frame="AR5-1"] .ar-choice.yes{display:block!important;left:0!important}
 #stage .ar-immersive[data-ar-frame="AR5-1"] .ar-choice.no{left:111px!important}
