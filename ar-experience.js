@@ -784,7 +784,7 @@ function observeHands(result,now){
       palmSpan,onFace:near(pick)||near(index,.13,.12),h,back:handBackFacing(h,world,aspect),side:label?.categoryName||label?.displayName};
   });
   if(!choices.length){
-    if(state.pinchStart&&now-state.pinchStart.lastSeen<320)return;
+    if(state.pinchStart&&now-state.pinchStart.lastSeen<500)return;
     state.pinchStart=null;return;
   }
   const mid={x:(box.l+box.r)*.5,y:(box.t+box.b)*.5};
@@ -803,7 +803,7 @@ function observeHands(result,now){
   if(!hand){state.pinchStart=null;if(choices.every(c=>!c.pinch))state.pinchReady=true;return;}
   // Palm facing the camera must not advance or complete a peel.
   if(hand.back?.clearlyPalm){state.pinchStart=null;return;}
-  if(!hand.back?.valid&&!(state.pinchStart&&hand.back?.hold&&now-state.pinchStart.lastBack<360)){state.pinchStart=null;return;}
+  if(!hand.back?.valid&&!(state.pinchStart&&hand.back?.hold&&now-state.pinchStart.lastBack<550)){state.pinchStart=null;return;}
   if(state.pinchStart&&hand.back?.valid)state.pinchStart.lastBack=now;
   if(state.frame==='AR6'){
     if(!hand.onFace||!hand.pinch){state.pinchStart=null;return;}
@@ -828,7 +828,7 @@ function observeHands(result,now){
   }
   const start=state.pinchStart;
   // HandLandmarker runs every ~70ms; preserve grips across brief stalls.
-  if(now-start.lastSeen>420){state.pinchStart=null;return;}
+  if(now-start.lastSeen>650){state.pinchStart=null;return;}
   start.lastSeen=now;
   start.lastPoint=hand.pick;
   const moved=distance(hand.pick,start.point);
@@ -837,7 +837,7 @@ function observeHands(result,now){
   const movedEnough=moved>Math.max(.026,faceWidth*.075)
     &&outward>Math.max(.008,Math.min(faceWidth,faceHeight)*.030);
   // A hand moving only toward the lens is not an intentional outward peel.
-  if(now-start.near>=90&&movedEnough&&(hand.back?.valid||(hand.back?.hold&&now-start.lastBack<220)))completeHandPeel();
+  if(now-start.near>=90&&movedEnough&&(hand.back?.valid||(hand.back?.hold&&now-start.lastBack<450)))completeHandPeel();
 }
 async function loadHandWhenNeeded(session){
  if(!state.playing||session!==state.session||state.hand)return;
@@ -894,7 +894,7 @@ async function initModels(session){
  }
 }
 function handsDue(now){
- return state.hand&&(state.frame==='AR6'||state.frame==='AR7')&&now-state.lastHand>=70;
+ return state.hand&&(state.frame==='AR6'||state.frame==='AR7')&&now-state.lastHand>=55;
 }
 
 /* Local inverse image warping, following the radial bulge/pinch and
@@ -1123,7 +1123,7 @@ function faceWarpTarget(){
 
 function track(frame,width,height,now=performance.now()){
  try{
-   if(state.face&&now-state.lastFace>=100){
+   if(state.face&&now-state.lastFace>=65){
      state.lastFace=now;
      const points=state.face.detectForVideo(frame,now).faceLandmarks?.[0];
      // Do not let a WebGL/organza rendering failure block AR3 face
@@ -1181,7 +1181,7 @@ function tick(){
  const now=performance.now();
  if(['AR8','AR9','AR10'].includes(state.frame))state.faceWarp?.hide();
  else state.faceWarp?.render(video,now,faceWarpTarget());
- if(!(state.face&&now-state.lastFace>=100)&&!handsDue(now))return;
+ if(!(state.face&&now-state.lastFace>=65)&&!handsDue(now))return;
  if(video.currentTime===state.lastVideoTime)return;
  state.lastVideoTime=video.currentTime;
  track(video,video.videoWidth,video.videoHeight,now);
