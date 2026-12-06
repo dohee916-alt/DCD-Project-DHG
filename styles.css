@@ -2188,3 +2188,26 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
  width:calc(874px + 2 * var(--bleed-x,0px))!important;height:calc(428px + 2 * var(--bleed-y,0px))!important;object-fit:cover!important;
 }
 #stage[data-mobile-bleed="true"] .pack-flight-next,#stage[data-mobile-bleed="true"] .pack-flight-overlay{overflow:visible}
+
+/* AR9/10: the multiply camera needs one continuous peach backing across
+   the entire physical viewport, not just the 428x926 UI artboard. */
+#stage[data-mobile-bleed="true"].page-arFace .ar-immersive.ar-final-mode{
+ background:transparent!important;isolation:isolate;
+}
+#stage[data-mobile-bleed="true"].page-arFace .ar-immersive.ar-final-mode::before{
+ content:"";position:absolute;pointer-events:none;z-index:0;
+ inset:calc(0px - var(--bleed-y,0px) - 2px) calc(0px - var(--bleed-x,0px) - 2px);
+ background:#f8d7ca;opacity:1;
+}
+#stage[data-mobile-bleed="true"].page-arFace .ar-immersive.ar-final-mode[data-ar-frame="AR9"]::before{
+ transition:opacity 1.8s ease-in-out;
+}
+#stage[data-mobile-bleed="true"].page-arFace .ar-immersive.ar-final-mode[data-ar-frame="AR9"]:not(.ar-ending-color-ready)::before{
+ opacity:0;
+}
+/* A Gaussian blur samples outside the image. Overscan the ending camera
+   only after the ending colour fade begins, preventing edge transparency. */
+#stage[data-mobile-bleed="true"].page-arFace .ar-immersive.ar-final-mode:is(.ar-ending-color-ready,[data-ar-frame="AR10"]) > .ar-portrait-camera{
+ scale:calc(var(--ar-cover,1) * 1.28);
+ transition:scale 1.8s ease-in-out,filter 1.8s ease-in-out,-webkit-filter 1.8s ease-in-out,opacity 1.8s ease-in-out!important;
+}
