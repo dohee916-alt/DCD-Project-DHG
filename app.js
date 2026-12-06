@@ -415,10 +415,11 @@ function rearPackMarkup(x,y,w,h,cls=''){return img(A.packFoil,x,y,w,h,'rear-pack
 function packingMarkup(){let h=img(A.workbenchBackground,52,0,874,428,'bg');if(['08a','08b'].includes(s.page)){h+=img(A.workbenchTray,308,39,237,355,'tray')+img(A.purpleBottle,90,45,107,82,'bottle')+img(A.orangeBottle,88,141,110,85,'bottle')+syringeMarkup('staged-tool');
   let inside=img(A.packClearBack,0,0,packRect[2],packRect[3],'pack pack-image pack-clear-back')+packSlots.map((q,i)=>horizontalFigure(i,q[0]-packRect[0],q[1]-packRect[1],q[2],q[3],'packed-figure')).join('');
   h+=group(...packRect,'pack-assembly sliding-pack',inside);return h;}
-h+=img(A.conveyor,123,79,540,270,'conveyor');
+let machineScene=img(A.conveyor,123,79,540,270,'conveyor');
 const packX=s.page==='11'?277:s.page==='10'?113:7,packY=s.page==='10'?122:121;
-h+=rearPackMarkup(packX,packY,386,183,s.page==='09'?'ejecting-pack':'');
-h+=img(A.machine,52,29,101,376,'machine');
+machineScene+=rearPackMarkup(packX,packY,386,183,s.page==='09'?'ejecting-pack':'');
+machineScene+=img(A.machine,52,29,101,376,'machine');
+h+=group(0,0,926,428,'packaging-machine-scene',machineScene);
 h+=text(waveText(s.page==='11'?'!!':'BEING PACKED..'),s.page==='11'?530:550,s.page==='10'?206:207,292,44,'packed-copy wave');return h;}
 function frontFigures(ox=0,oy=0,cls='front-figure'){let q=[[204,47,59,148],[304,49,65,148],[204,234,60,148],[308,234,59,148]],order=[0,2,3,1];return q.map((b,i)=>canvasFigure(order[i],b[0]-ox,b[1]-oy,b[2],b[3],cls)).join('');}
 function checklist(items,kind){return '<div class="options">'+items.map((v,i)=>'<label><input type="checkbox" data-kind="'+kind+'" data-index="'+i+'" '+(s[kind].includes(i)?'checked':'')+'><span>'+v+'</span></label>').join('')+'</div>';}
@@ -1535,7 +1536,11 @@ async function animatePackIntoPrescription(){
   // Stop the finished CSS ejection without rebuilding the existing foil image.
   rear.classList.remove('ejecting-pack');
   rear.classList.add('pack-flight-rear');
-  rear.style.left='277px';
+  // Preserve the screen position when lifting the foil out of the shifted
+  // desktop machinery group into the unshifted prescription flight layer.
+  const packagingShift=stage.dataset.desktopMockup==='true'
+    ?(parseFloat(stage.style.getPropertyValue('--desk-notch-x'))||0)+(parseFloat(stage.style.getPropertyValue('--desk-x'))||0):0;
+  rear.style.left=(277-packagingShift)+'px';
   rear.style.top='121px';
   rear.style.translate='none';
   rear.style.transform='none';

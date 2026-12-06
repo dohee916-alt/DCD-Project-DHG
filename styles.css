@@ -2376,3 +2376,13 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 
 /* The workbench turn uses the same rigid assembly as the AR turn. */
 .dcd-workbench-turn-rig{touch-action:none}
+
+/* WEB09–11: the machine is an intentionally left-cropped source asset.
+   Align that crop to the desktop screen aperture, not the safe-area edge.
+   All moving machinery components share the same offset and rear mask. */
+.packaging-machine-scene{z-index:2;overflow:visible;pointer-events:none}
+#stage[data-desktop-mockup="true"] :is(.page-09,.page-10,.page-11) .packaging-machine-scene{overflow:visible}
+#stage[data-desktop-mockup="true"]:is(.page-09,.page-10,.page-11) .packaging-machine-scene{
+ translate:calc(-1 * (var(--desk-notch-x,0px) + var(--desk-x,0px))) 0;
+ clip-path:inset(-40px -100px -40px 52px);
+}
