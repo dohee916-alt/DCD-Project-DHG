@@ -2211,3 +2211,18 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
  scale:calc(var(--ar-cover,1) * 1.28);
  transition:scale 1.8s ease-in-out,filter 1.8s ease-in-out,-webkit-filter 1.8s ease-in-out,opacity 1.8s ease-in-out!important;
 }
+
+/* LinkX device chrome, adapted to the native DCD artboards.
+   Desktop only; never changes inner stage dimensions or pointer coordinates. */
+#stage[data-desktop-mockup="true"]{
+ border-radius:49px;overflow:hidden;
+ box-shadow:0 0 0 9.55px #2d2d2d,0 0 0 11px #2d2d2d;
+}
+#stage[data-desktop-mockup="true"]::after{
+ content:"";position:absolute;z-index:1900;pointer-events:none;
+ width:132px;height:33px;left:50%;top:11px;transform:translateX(-50%);
+ border-radius:999px;background:#101010;
+}
+#stage[data-desktop-mockup="true"]:is(.page-workbench,.page-08a,.page-08b,.page-09,.page-10,.page-11,.page-12,.page-13,.page-14,.page-14done,.page-15,.page-16)::after{
+ width:33px;height:132px;left:11px;top:50%;transform:translateY(-50%);
+}
