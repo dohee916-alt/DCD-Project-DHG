@@ -2201,10 +2201,10 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 #stage[data-mobile-bleed="true"].page-arFace .ar-immersive.ar-final-mode[data-ar-frame="AR9"]:not(.ar-ending-color-ready)::before{
  opacity:0;
 }
-/* A Gaussian blur samples outside the image. Overscan the ending camera
-   only after the ending colour fade begins, preventing edge transparency. */
+/* Keep camera framing unchanged through the ending; the continuous peach
+   backing underneath the blurred camera supplies edge color. */
 #stage[data-mobile-bleed="true"].page-arFace .ar-immersive.ar-final-mode:is(.ar-ending-color-ready,[data-ar-frame="AR10"]) > .ar-portrait-camera{
- scale:calc(var(--ar-cover,1) * 1.28);
+ scale:var(--ar-cover,1);
  transition:scale 1.8s ease-in-out,filter 1.8s ease-in-out,-webkit-filter 1.8s ease-in-out,opacity 1.8s ease-in-out!important;
 }
 
@@ -2368,7 +2368,7 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
  clip-path:inset(calc(-1 * (var(--desk-y) + var(--desk-notch-y)) - 2px) calc(-1 * var(--desk-x) - 2px) calc(-1 * var(--desk-y) - 2px) calc(-1 * var(--desk-x) - 2px) round calc(var(--desk-radius) + 2px))!important;
 }
 #stage[data-desktop-mockup="true"].page-arFace .ar-immersive.ar-final-mode:is(.ar-ending-color-ready,[data-ar-frame="AR10"]) > .ar-portrait-camera{
- scale:calc((var(--desk-cover,1) + .01) * 1.28);
+ scale:calc(var(--desk-cover,1) + .01);
 }
 #stage[data-desktop-mockup="true"].page-arFace .ar-immersive.ar-final-mode::before{
  inset:calc(-1 * (var(--desk-y) + var(--desk-notch-y)) - 2px) calc(-1 * var(--desk-x) - 2px) calc(-1 * var(--desk-y) - 2px);

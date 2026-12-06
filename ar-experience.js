@@ -499,7 +499,7 @@ function showReceiptDecision(){
  }
  function select(yes){
   if(chosen||!active())return;
-  chosen=true;window.DCD_SCENE_AUDIO?.stop?.('clock-ticking');copy.textContent='';area.innerHTML='';
+  chosen=true;state.receiptDecision=yes?'yes':'no';window.DCD_SCENE_AUDIO?.stop?.('clock-ticking');copy.textContent='';area.innerHTML='';
   root.classList.add('ar-receipt-exiting',yes?'ar-receipt-yes':'ar-receipt-no');
   if(yes){
    // Measure first, then animate only the already registered layers.
@@ -626,6 +626,7 @@ function enter(frame){
    });
    break;
  case 'AR5-1':
+   state.receiptDecision=null;
    showReceiptDecision();break;
  case 'AR5-2':
    caption('');
@@ -1125,8 +1126,9 @@ function createFaceWarp(root){
  return {update,render,hide,destroy};
 }
 function faceWarpTarget(){
- if(['AR3-1','AR4','AR5','AR5-1'].includes(state.frame))return 1;
- if(state.frame==='AR5-2')return -1;
+ if(['AR3-1','AR4','AR5'].includes(state.frame))return 1;
+ if(state.frame==='AR5-1')return state.receiptDecision==='no'?-1:1;
+ if(state.frame==='AR5-2')return state.receiptDecision==='no'?-1:1;
  if(['AR6','AR7'].includes(state.frame)){
    const sign=state.variant==='replacement'?-1:1;
    return sign*Math.min(1,state.maskCount/5);
@@ -1219,7 +1221,7 @@ function mount(stage,video){
  // the face. Those visuals are only needed after the detection transition.
  state.tulle=null;
  state.handGuide=null;
- state.sheets=[];state.variant='first';state.maskCount=0;state.analysisError=false;state.tulleWarning=false;
+ state.sheets=[];state.variant='first';state.receiptDecision=null;state.maskCount=0;state.analysisError=false;state.tulleWarning=false;
  state.portraitPending=false;state.faceBox=null;state.faceBoxSeenAt=0;state.lastFace=0;state.lastHand=0;state.lastVideoTime=-1;
  state.modelState='idle';state.faceSeen=false;
  enter('AR3');
