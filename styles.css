@@ -2386,3 +2386,8 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
  translate:calc(-1 * (var(--desk-notch-x,0px) + var(--desk-x,0px))) 0;
  clip-path:inset(-40px -100px -40px 52px);
 }
+
+/* Keep the corrected live camera above the raw fallback throughout the
+   receipt decision. Fabric, gradient, receipt and text keep their own order. */
+#stage .ar-immersive[data-ar-frame="AR5-1"] .ar-face-warp{z-index:2!important}
+#stage .ar-immersive[data-ar-frame="AR5-1"] .ar-portrait-camera{z-index:0!important}

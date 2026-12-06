@@ -1086,12 +1086,14 @@ function createFaceWarp(root){
    const dt=lastDraw?Math.min(100,now-lastDraw):33;
    if(dt<33&&lastDraw)return;
    lastDraw=now;
+   // Keep narrative deformation strength independent of intermittent tracking.
+   // Hold the last measured geometry during brief hand/cloth occlusion.
    const valid=measured&&now-lastSeen<450;
-   const desired=valid?target:0;
+   const desired=measured?target:0;
    amount=mix(amount,desired,1-Math.exp(-dt/235));
    if(!smooth||Math.abs(amount)<.008&&desired===0){canvas.style.visibility='hidden';return;}
    // Stronger response to moving landmarks, softer response at rest.
-   for(const k of Object.keys(measured)){
+   if(valid)for(const k of Object.keys(measured)){
      const q=measured[k],p=smooth[k];
      const delta=Math.hypot(...q.map((v,i)=>v-p[i]));
      const a=1-Math.exp(-dt/(delta>.028?38:75));
@@ -1202,7 +1204,7 @@ function tick(){
  // Restore the previous independently timed tracker: segmentation and
  // WebGL updates must not trigger a heavy face inference every animation frame.
  const now=performance.now();
- if(['AR8','AR9','AR10'].includes(state.frame))state.faceWarp?.hide();
+ if(['AR9','AR10'].includes(state.frame))state.faceWarp?.hide();
  else state.faceWarp?.render(video,now,faceWarpTarget());
  if(['AR6','AR7'].includes(state.frame)&&!state.hand&&now-(state.lastHandRetry||0)>3000){state.lastHandRetry=now;loadHandWhenNeeded(state.session);}
  if(!(state.face&&now-state.lastFace>=65)&&!handsDue(now))return;
