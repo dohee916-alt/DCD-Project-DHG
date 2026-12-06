@@ -643,6 +643,7 @@ function enter(frame){
      });
    },8950);break;
  case 'AR6':
+     if(!state.hand)loadHandWhenNeeded(state.session);
      whisperForLayers();
      state.manualPeels=0;state.autoPeeling=false;state.lastPeelAt=0;
     caption('REACH YOUR HANDS TOWARD YOUR FACE\n(NOT THE CAMERA!)');break;
@@ -703,7 +704,8 @@ function faceDisplayRect(points){
    const y=(top+p.y*vh*scale)/926;
    l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
  }
- return {x:(l+r)/2,y:(t+b)/2,w:r-l,h:b-t};
+ const cover=Number(state.stage?.style.getPropertyValue('--ar-cover'))||1;
+ return {x:.5+((l+r)/2-.5)*cover,y:.5+((t+b)/2-.5)*cover,w:(r-l)*cover,h:(b-t)*cover};
 }
 function observeFace(points,now){
  if(state.frame!=='AR3'||!points?.length)return;
@@ -756,8 +758,8 @@ function handBackFacing(h,world,aspect){
  const estimates=[metric,image].filter(Boolean);
  const clearlyPalm=estimates.some(v=>v.facing>.35&&v.mean<-.10)
    &&!estimates.some(v=>v.facing>.20&&v.mean>.06&&v.curl.filter(d=>d>.025).length>=2);
- const valid=!clearlyPalm&&estimates.some(v=>v.facing>.16&&v.mean>.004
-   &&(v.pinch<.98||v.curl.filter(d=>d>.025).length>=2));
+ const valid=!clearlyPalm&&estimates.some(v=>v.facing>.12&&v.mean>-.045
+   &&(v.pinch<1.12||v.curl.filter(d=>d>.015).length>=2));
  const hold=!clearlyPalm&&estimates.some(v=>v.facing>.10&&v.mean>-.055&&v.pinch<1.18);
  return {valid,hold,clearlyPalm,score:e.mean,facing:e.facing,pinch:e.pinch,imageDepth:image?.mean,
    worldDepth:metric?.mean};
@@ -787,6 +789,12 @@ function observeHands(result,now){
     if(state.pinchStart&&now-state.pinchStart.lastSeen<500)return;
     state.pinchStart=null;return;
   }
+  // Release is evaluated independently of hand orientation. Otherwise an
+  // open hand that turns during release can leave the next peel locked.
+  if(choices.every(c=>!c.pinch&&!c.holding)){
+    state.pinchReady=true;state.pinchStart=null;
+    return;
+  }
   const mid={x:(box.l+box.r)*.5,y:(box.t+box.b)*.5};
   if(state.pinchStart){
     // Continue following the hand that started the pull.
@@ -812,7 +820,10 @@ function observeHands(result,now){
       return;
     }
     state.pinchStart.lastSeen=now;
-    if(now-state.pinchStart.near>=90&&hand.back?.valid)enter('AR7');
+    if(now-state.pinchStart.near>=90&&hand.back?.valid){
+      const grip={...state.pinchStart,palmSpan:hand.palmSpan};
+      enter('AR7');state.pinchStart=grip;
+    }
     return;
   }
   if(!hand.pinch&&!hand.holding){
@@ -834,29 +845,31 @@ function observeHands(result,now){
   const moved=distance(hand.pick,start.point);
   const outward=distance(hand.pick,mid)-distance(start.point,mid);
   // A gentle diagonal tug is enough; thresholds scale with face size.
-  const movedEnough=moved>Math.max(.026,faceWidth*.075)
-    &&outward>Math.max(.008,Math.min(faceWidth,faceHeight)*.030);
+  const movedEnough=moved>Math.max(.020,faceWidth*.065)
+    &&outward>Math.max(.005,Math.min(faceWidth,faceHeight)*.022);
   // A hand moving only toward the lens is not an intentional outward peel.
   if(now-start.near>=90&&movedEnough&&(hand.back?.valid||(hand.back?.hold&&now-start.lastBack<450)))completeHandPeel();
 }
 async function loadHandWhenNeeded(session){
- if(!state.playing||session!==state.session||state.hand)return;
+ if(!state.playing||session!==state.session||state.hand||state.handLoading===session)return;
+ state.handLoading=session;
  try{
    const m=await import(SDK);
    if(session!==state.session)return;
    const vision=await m.FilesetResolver.forVisionTasks(WASM);
    if(session!==state.session)return;
-   let model;
-   try{model=await m.HandLandmarker.createFromOptions(vision,{
-     baseOptions:{modelAssetPath:MODEL_ROOT+'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},
-     runningMode:'VIDEO',numHands:2
-   });}
-   catch{model=await m.HandLandmarker.createFromOptions(vision,{
-     baseOptions:{modelAssetPath:MODEL_ROOT+'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'CPU'},
-     runningMode:'VIDEO',numHands:2
-   });}
-   if(session===state.session)state.hand=model;else model.close();
- }catch(error){console.warn('[DCD AR] Hand tracker:',error);}
+   let model,lastError;
+   const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/i.test(navigator.userAgent));
+   for(const delegate of mobile?['CPU','GPU']:['GPU','CPU']){
+     try{model=await m.HandLandmarker.createFromOptions(vision,{
+       baseOptions:{modelAssetPath:MODEL_ROOT+'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},
+       runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.45,minHandPresenceConfidence:.45,minTrackingConfidence:.45
+     });break;}catch(error){lastError=error;}
+   }
+   if(!model)throw lastError||Error('Hand model unavailable');
+   if(session===state.session){state.hand=model;state.handErrors=0;state.root.dataset.handModel='ready';}else model.close();
+ }catch(error){if(session===state.session&&state.root)state.root.dataset.handModel='error';console.warn('[DCD AR] Hand tracker:',error);}
+ finally{if(state.handLoading===session)state.handLoading=null;}
 }
 async function initModels(session){
  if(session!==state.session||state.face)return;
@@ -1161,7 +1174,15 @@ function track(frame,width,height,now=performance.now()){
    }
    if(handsDue(now)){
      state.lastHand=now;
-     observeHands(state.hand.detectForVideo(frame,now),now);
+     try{observeHands(state.hand.detectForVideo(frame,now),now);state.handErrors=0;}
+     catch(error){
+       if(++state.handErrors>=3){
+         console.warn('[DCD AR] Hand inference restart:',error);
+         try{state.hand?.close();}catch{}
+         state.hand=null;state.handErrors=0;state.root.dataset.handModel='reloading';
+         loadHandWhenNeeded(state.session);
+       }
+     }
    }
  }catch(error){
    if(!state.analysisError){console.warn('[DCD AR] tracking:',error);state.analysisError=true;}
@@ -1181,6 +1202,7 @@ function tick(){
  const now=performance.now();
  if(['AR8','AR9','AR10'].includes(state.frame))state.faceWarp?.hide();
  else state.faceWarp?.render(video,now,faceWarpTarget());
+ if(['AR6','AR7'].includes(state.frame)&&!state.hand&&now-(state.lastHandRetry||0)>3000){state.lastHandRetry=now;loadHandWhenNeeded(state.session);}
  if(!(state.face&&now-state.lastFace>=65)&&!handsDue(now))return;
  if(video.currentTime===state.lastVideoTime)return;
  state.lastVideoTime=video.currentTime;
