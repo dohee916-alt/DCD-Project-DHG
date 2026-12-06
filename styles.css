@@ -2373,3 +2373,6 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 #stage[data-desktop-mockup="true"].page-arFace .ar-immersive.ar-final-mode::before{
  inset:calc(-1 * (var(--desk-y) + var(--desk-notch-y)) - 2px) calc(-1 * var(--desk-x) - 2px) calc(-1 * var(--desk-y) - 2px);
 }
+
+/* The workbench turn uses the same rigid assembly as the AR turn. */
+.dcd-workbench-turn-rig{touch-action:none}

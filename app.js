@@ -1841,11 +1841,50 @@ function declineConsent(){
 // the syringe tutorial. Never transform the landscape workbench in response
 // to motion sensors. Desktop retains its original orientation interaction.
 let physicalLandscape=false;
-function finishRotationIfReady(){
- if(s.page!=='03'||!rotateGuideFinished||phoneDevice())return;
+let workbenchTurnActive=false;
+async function finishRotationIfReady(){
+ if(s.page!=='03'||!rotateGuideFinished||phoneDevice()||workbenchTurnActive)return;
  const v=document.querySelector('#viewport');
  const landscape=(v?.clientWidth||window.innerWidth)>(v?.clientHeight||window.innerHeight);
- if(landscape||physicalLandscape)setPage('workbench');
+ if(!landscape&&!physicalLandscape)return;
+ const priorChrome=v.querySelector('#desktop-phone-chrome');
+ if(!priorChrome){setPage('workbench');return;}
+ const startScale=new DOMMatrixReadOnly(getComputedStyle(priorChrome).transform).a;
+ workbenchTurnActive=true;
+ let rig,rotation,chrome,native;
+ try{
+   // Mount the actual interactive workbench once, then rotate its physical
+   // phone assembly. The desktop bezel and every scene layer share one pose.
+   setPage('workbench');
+   chrome=v.querySelector('#desktop-phone-chrome');
+   if(!chrome)return;
+   native={left:stage.style.left,top:stage.style.top,transform:stage.style.transform,chromeTransform:chrome.style.transform};
+   const endScale=new DOMMatrixReadOnly(getComputedStyle(chrome).transform).a;
+   const localScale=scale/endScale;
+   const safeShift=(stage.getBoundingClientRect().left+stage.getBoundingClientRect().width/2-v.getBoundingClientRect().left-v.clientWidth/2)/endScale;
+   const pose=(angle,z)=>'translate(-50%,-50%) rotate('+angle+'deg) scale('+z+')';
+   rig=document.createElement('div');
+   rig.className='dcd-desktop-turn-rig dcd-workbench-turn-rig';
+   rig.style.width=chrome.style.width;rig.style.height=chrome.style.height;
+   rig.style.transform=pose(90,startScale);
+   v.insertBefore(rig,chrome);
+   rig.appendChild(stage);rig.appendChild(chrome);
+   stage.style.left='50%';stage.style.top='50%';
+   stage.style.transform='translate(-50%,-50%) translateX('+safeShift+'px) scale('+localScale+')';
+   chrome.style.transform='translate(-50%,-50%)';
+   rotation=rig.animate([{transform:pose(90,startScale)},{transform:pose(0,endScale)}],{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'forwards'});
+   await rotation.finished;
+ }catch(error){console.warn('[DCD] Workbench rotation:',error);}
+ finally{
+   if(rig&&native){
+     if(chrome){v.insertBefore(chrome,rig);chrome.style.transform=native.chromeTransform;}
+     v.insertBefore(stage,rig);
+     stage.style.left=native.left;stage.style.top=native.top;stage.style.transform=native.transform;
+     rotation?.cancel();rig.remove();
+   }
+   workbenchTurnActive=false;
+   if(s.page==='workbench')fit();
+ }
 }
 function startRotateGuide(){
  rotateGuideFinished=false;
@@ -2012,6 +2051,7 @@ function bindSignature(){let c=stage.querySelector('#signature');if(!c)return;le
 // Resize never rotates the WEB canvas in code. It only reads the user's
 // real viewport layout. Device motion unlocks the next step under OS lock.
 function onViewportChange(){
+ if(workbenchTurnActive)return;
  // Rebuild only if the browser actually changes between portrait and
  // landscape. Never change the page or discard any touch/interaction state.
  const wrapped=String(mobilePortraitLandscape());
