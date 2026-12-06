@@ -173,8 +173,9 @@ function fit(){
  const landscape=w>h;
  // LinkX: 45px screen radius and 120x30 pill at a 390px reference width.
  // The authored rectangle sits completely inside the curved display.
- const outerW=w+(landscape?80:44);
- const outerH=h+(landscape?44:80);
+ const instagram=['reel0','00'].includes(s.page);
+ const outerW=w+(instagram?24:landscape?80:44);
+ const outerH=h+(instagram?24:landscape?44:80);
  scale=sideways?Math.min(W/h,H/w):desktop
    ?Math.min(Math.max(1,W-24)/outerW,Math.max(1,H-24)/outerH)
    :Math.min(W/w,H/h);
@@ -203,6 +204,15 @@ function fit(){
  // Reserve exterior bezel space without changing the native artboard.
  stage.dataset.desktopMockup=String(!mobile);
  stage.dataset.mockupLandscape=String(landscape);
+ if(desktop){
+   let chrome=v.querySelector('#desktop-phone-chrome');
+   if(!chrome){chrome=document.createElement('div');chrome.id='desktop-phone-chrome';chrome.setAttribute('aria-hidden','true');v.insertBefore(chrome,stage);}
+   chrome.style.width=w+'px';chrome.style.height=h+'px';
+   chrome.style.transform=stage.style.transform;
+   chrome.dataset.landscape=String(landscape);
+   chrome.dataset.instagram=String(['reel0','00'].includes(s.page));
+ }else v.querySelector('#desktop-phone-chrome')?.remove();
+
 
 
  stage.dataset.orientation=sideways?'rotated':'normal';
@@ -1162,6 +1172,7 @@ async function beginAr(){
   const sidewaysPortraitTransform='translate(-50%,-50%) rotate(-90deg) scale('+landscapeArScale+')';
   if(!mobile){
     stage.style.transform=sidewaysPortraitTransform;
+    const chrome=view.querySelector('#desktop-phone-chrome');if(chrome)chrome.style.transform=sidewaysPortraitTransform;
   }
   stage.style.opacity=mobile?'1':'0';
   stage.classList.add('dcd-ar-handoff-stage');
@@ -1284,12 +1295,15 @@ async function beginAr(){
     flying.style.visibility='hidden';
     if(!mobile){
       // Desktop only: rotate the actual AR stage as ONE complete screen.
+      const chrome=view.querySelector('#desktop-phone-chrome');
+      const chromeTurn=chrome?.animate([{transform:sidewaysPortraitTransform},{transform:nativeTransform}],{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'forwards'});
       const screenTurn=stage.animate([
         {transform:sidewaysPortraitTransform},
         {transform:nativeTransform}
       ],{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'forwards'});
       await screenTurn.finished;
       screenTurn.cancel();
+      if(chrome){chrome.style.transform=nativeTransform;chromeTurn?.cancel();}
     }
     stage.style.transform=nativeTransform;
   }catch(error){console.warn('[DCD] AR transition:',error);}
@@ -1298,6 +1312,7 @@ async function beginAr(){
     if(incomingGradient)incomingGradient.style.opacity='1';
     if(incomingHeading)incomingHeading.style.opacity='1';
     stage.style.transform=nativeTransform;stage.style.opacity='1';
+    const chrome=view.querySelector('#desktop-phone-chrome');if(chrome)chrome.style.transform=nativeTransform;
     // The finished pack is already at its destination. Do not replay the
     // AR's standalone "arrive from above" animation after handoff completes.
     stage.classList.add('dcd-ar-arrived');
