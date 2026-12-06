@@ -2253,3 +2253,57 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 .dcd-ar-old-page.desktop-mockup::before{z-index:-1}
 .dcd-ar-old-page.desktop-mockup > .scene-content{clip-path:inset(0 0 0 52px)}
 #desktop-phone-chrome[data-landscape="true"]::before{background:#d8e6f1 url('assets/figma-render/workbench-bg@2x.png') center/cover no-repeat}
+
+/* Desktop: scene fills the actual display aperture. Safe area is only on
+   the camera side; background and ticker bleed reach the rounded screen. */
+#stage[data-desktop-mockup="true"]{
+ contain:layout;overflow:visible;
+ clip-path:inset(calc(-1 * (var(--desk-y) + var(--desk-notch-y))) calc(-1 * var(--desk-x)) calc(-1 * var(--desk-y)) calc(-1 * (var(--desk-x) + var(--desk-notch-x))) round var(--desk-radius))!important;
+}
+#desktop-phone-chrome::before{border-radius:59.1px;background:#d8e6f1}
+#desktop-phone-chrome::after{top:17px;width:132px;height:33px;z-index:3}
+#desktop-phone-chrome[data-landscape="true"]::after{left:17px;top:50%;width:33px;height:132px}
+#desktop-phone-chrome{z-index:3}
+#desktop-phone-chrome::before{background:transparent!important;border-color:#2d2d2d}
+#stage[data-desktop-mockup="true"] > .scene-content > img.bg,
+#stage[data-desktop-mockup="true"] > .scene-content > .pack-flight-next > img.bg{
+ left:calc(52px - var(--desk-x) - var(--desk-notch-x))!important;
+ top:calc(-1 * var(--desk-y))!important;
+ width:calc(874px + 2 * var(--desk-x) + var(--desk-notch-x))!important;
+ height:calc(428px + 2 * var(--desk-y))!important;
+ object-fit:cover!important;
+}
+#stage[data-desktop-mockup="true"] > .scene-content > :is(.new-orange-tint,.new-orange-gradient){
+ left:calc(52px - var(--desk-x) - var(--desk-notch-x))!important;
+ top:calc(-1 * var(--desk-y))!important;
+ width:calc(874px + 2 * var(--desk-x) + var(--desk-notch-x))!important;
+ height:calc(428px + 2 * var(--desk-y))!important;
+}
+#stage[data-desktop-mockup="true"] .new-orange-gradient>div{
+ left:50%!important;top:50%!important;width:calc(428px + 2 * var(--desk-y))!important;
+ height:calc(874px + 2 * var(--desk-x) + var(--desk-notch-x))!important;
+ transform:translate(-50%,-50%) rotate(90deg)!important;
+}
+#stage[data-desktop-mockup="true"] .new-ticker{
+ top:calc(-1 * var(--desk-y))!important;height:calc(428px + 2 * var(--desk-y))!important;
+}
+#stage[data-desktop-mockup="true"] .ar-prescription-background{
+ left:calc(-1 * var(--desk-x))!important;top:calc(-1 * (var(--desk-y) + var(--desk-notch-y)))!important;
+ width:calc(428px + 2 * var(--desk-x))!important;height:calc(926px + 2 * var(--desk-y) + var(--desk-notch-y))!important;
+}
+#stage[data-desktop-mockup="true"] .ar-fixed-bg img.ar-fixed-bg-image{inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+#stage[data-desktop-mockup="true"] .ar-fixed-gradient{inset:0!important;width:100%!important;height:100%!important}
+#stage[data-desktop-mockup="true"].page-arFace .ar-immersive{overflow:visible}
+#stage[data-desktop-mockup="true"].page-arFace .ar-immersive > :is(.ar-portrait-camera,.ar-person-segment,.ar-face-warp,.ar-organza-stack,.ar-matting-video,.ar-medium-live-video,.ar-group3-figma,.ar-flash){
+ scale:var(--desk-cover,1);transform-origin:50% 50%;
+}
+#stage[data-desktop-mockup="true"].page-arFace .ar-immersive.ar-final-mode::before{
+ content:"";position:absolute;pointer-events:none;z-index:0;inset:calc(-1 * (var(--desk-y) + var(--desk-notch-y))) calc(-1 * var(--desk-x)) calc(-1 * var(--desk-y));
+ background:#f8d7ca;
+}
+#stage[data-desktop-mockup="true"].page-arFace .ar-immersive.ar-final-mode[data-ar-frame="AR9"]:not(.ar-ending-color-ready)::before{opacity:0}
+#stage[data-desktop-mockup="true"]:is(.page-01,.page-02) :is(.opening-blister-motion,.opening-blister-still){
+ scale:var(--desk-cover,1);transform-origin:50% 50%;
+}
+#stage[data-desktop-mockup="true"].page-03 .rotate-preview{overflow:visible}
+#stage[data-desktop-mockup="true"].page-03 .rotate-preview img.bg{left:-40px!important;width:1006px!important;top:-25px!important;height:478px!important;object-fit:cover!important}
