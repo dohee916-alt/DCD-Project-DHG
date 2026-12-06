@@ -9,7 +9,8 @@ const FIGMA_MASK_TEXT={first:[{"text":"THAT’S\nCHEATING.","x":92.9706116,"y":3
 const W=428,H=926,TEXTURE_SIZE=1024,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const mix=(a,b,t)=>a+(b-a)*t;
 // Approximate 2 mm clearance in tracked head-relative coordinates, not device pixels.
-const scalpClearance=fw=>Math.max(2,fw*2/145);
+// Approximate an extra 2 mm of ease relative to the tracked 145 mm face-width reference.
+const scalpClearance=fw=>Math.max(2,fw*2/145)+fw*2/145;
 const ease=t=>t*t*(3-2*t);
 // MediaPipe eye landmark numbering changes left/right after the selfie
 // mirror. atan2(leftEye-rightEye) may point toward PI and rotate the entire
