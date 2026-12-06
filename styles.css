@@ -2213,39 +2213,43 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 }
 
 
-/* LinkX proportions, at DCD's native content size. The bezel and reserved
-   camera band are outside the rectangular content. No clipping of art. */
+
+/* One external LinkX-inspired phone silhouette, rotated with the scene.
+   The screen aperture is independent of the authored content rectangle. */
+#desktop-phone-chrome{
+ position:absolute;left:50%;top:50%;transform-origin:center;
+ pointer-events:none;z-index:1;
+}
 #stage[data-desktop-mockup="true"]{
- border-radius:0;overflow:hidden;contain:layout;isolation:isolate;
+ border-radius:0;overflow:hidden;contain:layout paint;z-index:2;
 }
-/* Exterior chrome is constructed with an opaque border around a transparent
-   rectangular aperture. The corner radius never intersects the artwork. */
-#stage[data-desktop-mockup="true"]::before,
+#desktop-phone-chrome::before,
 .dcd-ar-old-page.desktop-mockup::before{
- content:"";position:absolute;pointer-events:none;z-index:1899;
- inset:-58px -22px -22px;border:10px solid #2d2d2d;
- border-radius:54px;box-shadow:0 0 0 0 #2d2d2d;
- background:transparent;
+ content:"";position:absolute;left:50%;top:50%;
+ width:var(--phone-w,1006px);height:var(--phone-h,472px);
+ transform:translate(-50%,-50%);border:10px solid #2d2d2d;
+ border-radius:54px;background:#d8e6f1;
+ pointer-events:none;
 }
-#stage[data-desktop-mockup="true"]::after,
+#desktop-phone-chrome::after,
 .dcd-ar-old-page.desktop-mockup::after{
+ content:"";position:absolute;width:132px;height:30px;left:50%;top:-35px;
+ transform:translateX(-50%);border-radius:999px;background:#101010;pointer-events:none;
+}
+#desktop-phone-chrome[data-landscape="true"]::after,
+.dcd-ar-old-page.desktop-mockup::after{
+ width:30px;height:132px;left:-53px;top:50%;transform:translateY(-50%);
+}
+/* The Instagram composition already reserves its top camera area. */
+#desktop-phone-chrome[data-instagram="true"]::after{display:none}
+#stage[data-desktop-mockup="true"]:is(.page-reel0,.page-00)::after{
  content:"";position:absolute;z-index:1900;pointer-events:none;
- width:132px;height:33px;left:50%;top:-46px;transform:translateX(-50%);
+ width:132px;height:33px;left:50%;top:11px;transform:translateX(-50%);
  border-radius:999px;background:#101010;
 }
-#stage[data-desktop-mockup="true"][data-mockup-landscape="true"]::before,
-.dcd-ar-old-page.desktop-mockup::before{inset:-22px -22px -22px -58px}
-#stage[data-desktop-mockup="true"][data-mockup-landscape="true"]::after,
-.dcd-ar-old-page.desktop-mockup::after{
- width:33px;height:132px;left:-46px;top:50%;transform:translateY(-50%);
-}
-/* Keep original clipping on the content, but permit only device chrome to
-   paint outside. A separate clip on the stage would also cut its pseudo-elements. */
-#stage[data-desktop-mockup="true"],.dcd-ar-old-page.desktop-mockup{overflow:visible;contain:layout}
-#stage[data-desktop-mockup="true"] > .scene-content,
+/* Outgoing desktop snapshot retains the same outer dimensions, without
+   its frame obscuring the rectangular scene. */
+.dcd-ar-old-page.desktop-mockup{overflow:visible;isolation:isolate}
+.dcd-ar-old-page.desktop-mockup::before{z-index:-1}
 .dcd-ar-old-page.desktop-mockup > .scene-content{clip-path:inset(0 0 0 52px)}
-/* Instagram artwork already reserves the upper camera region. */
-#stage[data-desktop-mockup="true"].page-reel0::before,
-#stage[data-desktop-mockup="true"].page-00::before{inset:-12px;border-radius:54px}
-#stage[data-desktop-mockup="true"].page-reel0::after,
-#stage[data-desktop-mockup="true"].page-00::after{top:11px}
+#desktop-phone-chrome[data-landscape="true"]::before{background:#d8e6f1 url('assets/figma-render/workbench-bg@2x.png') center/cover no-repeat}
