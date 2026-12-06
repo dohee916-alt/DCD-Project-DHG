@@ -225,8 +225,21 @@ function workbenchActive(){return s.page==='workbench';}
 function workbenchReady(){return s.page==='workbench'&&s.phase==='ready';}
 function resumeWorkbench(){s.phase='ready';save();render();}
 
-const ropes={upper:{line:[6,20,406,596],pull:[-69,-111]},lower:{line:[8,752,406,615],pull:[90,99]}};
+const ropes={upper:{line:[6,20,406,596],pull:[-89,-117]},lower:{line:[8,752,406,615],pull:[101,116]}};
 function ropeAt(p){let closest=null,distance=Infinity;for(const [name,{line}] of Object.entries(ropes)){let [x1,y1,x2,y2]=line,t=clamp(((p.x-x1)*(x2-x1)+(p.y-y1)*(y2-y1))/((x2-x1)**2+(y2-y1)**2),0,1),d=Math.hypot(p.x-(x1+t*(x2-x1)),p.y-(y1+t*(y2-y1)));if(d<distance){closest=name;distance=d;}}return distance<=55?closest:null;}
+// Mouse/pen can grab either the rope or the actual animated guide.
+function desktopRopeAt(p,e){
+  for(const [name,selector] of [['upper','.gesture-upper'],['lower','.gesture-lower']]){
+    const el=stage.querySelector(selector);
+    if(!el)continue;
+    const r=el.getBoundingClientRect(),pad=18*scale;
+    if(e.clientX>=r.left-pad&&e.clientX<=r.right+pad&&e.clientY>=r.top-pad&&e.clientY<=r.bottom+pad)return name;
+  }
+  // The two outward hand paths also remain usable between guide loops.
+  if(p.x>=0&&p.x<=178&&p.y>=260&&p.y<=580)return 'upper';
+  if(p.x>=230&&p.x<=428&&p.y>=530&&p.y<=830)return 'lower';
+  return ropeAt(p);
+}
 function pullDistance(g,p){
   if(g.type==='touch'){
     // On phones, the gesture is a two-finger outward spread. The visible
@@ -235,7 +248,9 @@ function pullDistance(g,p){
     return g.rope==='left'?g.start.x-p.x:p.x-g.start.x;
   }
   let [dx,dy]=ropes[g.rope].pull,len=Math.hypot(dx,dy);
-  return ((p.x-g.start.x)*dx+(p.y-g.start.y)*dy)/len;
+  const mx=p.x-g.start.x,my=p.y-g.start.y;
+  // Allow a horizontal or vertical outward mouse drag, not just the exact diagonal.
+  return Math.max((mx*dx+my*dy)/len,Math.sign(dx)*mx,Math.sign(dy)*my);
 }
 function mobilePullSide(p){
   // Separate full-size hit areas in the left and right halves of the poster.
@@ -1841,7 +1856,7 @@ stage.addEventListener('change',e=>{
 });
 stage.addEventListener('pointerdown',e=>{let p=localPoint(e);if(s.page==='01'&&s.phase==='guide'){
   const isTouch=e.pointerType==='touch';
-  const rope=isTouch?mobilePullSide(p):ropeAt(p);
+  const rope=isTouch?mobilePullSide(p):desktopRopeAt(p,e);
   if(!rope)return;
   e.preventDefault();
   // One active finger per poster side; do not replace a finger mid-drag.
