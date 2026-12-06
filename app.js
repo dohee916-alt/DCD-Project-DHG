@@ -173,7 +173,7 @@ function fit(){
  const landscape=w>h;
  // LinkX: 45px screen radius and 120x30 pill at a 390px reference width.
  // The authored rectangle sits completely inside the curved display.
- const instagram=['reel0','00'].includes(s.page);
+ const instagram=['reel0','00','01','02'].includes(s.page);
  const phoneW=448,phoneH=phoneW*2870/1357;
  const outerW=landscape?phoneH:phoneW;
  const outerH=landscape?phoneW:phoneH;
@@ -227,7 +227,7 @@ function fit(){
    chrome.style.setProperty('--phone-w',outerW+'px');chrome.style.setProperty('--phone-h',outerH+'px');
    chrome.style.transform='translate(-50%,-50%) scale('+phoneScale+')';
    chrome.dataset.landscape=String(landscape);
-   chrome.dataset.instagram=String(['reel0','00'].includes(s.page));
+   chrome.dataset.instagram=String(['reel0','00','01','02'].includes(s.page));
  }else v.querySelector('#desktop-phone-chrome')?.remove();
 
 

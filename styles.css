@@ -2238,7 +2238,7 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 }
 /* The Instagram composition already reserves its top camera area. */
 #desktop-phone-chrome[data-instagram="true"]::after{display:none}
-#stage[data-desktop-mockup="true"]:is(.page-reel0,.page-00)::after{
+#stage[data-desktop-mockup="true"]:is(.page-reel0,.page-00,.page-01,.page-02)::after{
  content:"";position:absolute;z-index:1900;pointer-events:none;
  width:132px;height:33px;left:50%;top:11px;transform:translateX(-50%);
  border-radius:999px;background:#101010;
@@ -2298,8 +2298,13 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
  background:#f8d7ca;
 }
 #stage[data-desktop-mockup="true"].page-arFace .ar-immersive.ar-final-mode[data-ar-frame="AR9"]:not(.ar-ending-color-ready)::before{opacity:0}
-#stage[data-desktop-mockup="true"]:is(.page-01,.page-02) :is(.opening-blister-motion,.opening-blister-still){
- scale:var(--desk-cover,1);transform-origin:50% 50%;
-}
 #stage[data-desktop-mockup="true"].page-03 .rotate-preview{overflow:visible}
 #stage[data-desktop-mockup="true"].page-03 .rotate-preview img.bg{left:-40px!important;width:1006px!important;top:-25px!important;height:478px!important;object-fit:cover!important}
+
+/* The continuous reel-to-poster sequence uses one screen aperture and one
+   notch position. Extend the clipping edge fractionally beneath the opaque
+   bezel to avoid an antialiasing seam without rescaling any artwork. */
+#stage[data-desktop-mockup="true"]:is(.page-reel0,.page-00,.page-01,.page-02){
+ clip-path:inset(-1px -1px -1px -1px round var(--desk-radius))!important;
+}
+#desktop-phone-chrome::before{box-shadow:inset 0 0 0 1px #2d2d2d}
