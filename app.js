@@ -187,7 +187,7 @@ function fit(){
  const tickerHeight=(428+2*extraX)/1.0595;
  stage.style.setProperty('--ticker-rot-top',tickerTop+'px');
  stage.style.setProperty('--ticker-rot-height',tickerHeight+'px');
- stage.classList.toggle('mobile-bleed',mobile);
+ stage.dataset.mobileBleed=String(mobile);
 
  stage.dataset.orientation=sideways?'rotated':'normal';
  offset={x:W/2,y:H/2};
@@ -1297,7 +1297,7 @@ function openArPack(){
   morphArBlister();
 }
 function render(){
- fit();stage.className='stage page-'+s.page+' phase-'+s.phase+(phoneDevice()?' mobile-bleed':'');
+ fit();stage.className='stage page-'+s.page+' phase-'+s.phase;
  stage.dataset.mobileLandscape=String(mobilePortraitLandscape());
  let h='';if(s.page==='reel0')h=reelStackMarkup();
   else if(s.page==='00'||s.page==='01')h=introMarkup(s.page);else if(s.page==='02')h=resultMarkup();else if(s.page==='03'){
