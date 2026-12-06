@@ -2078,3 +2078,51 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 @media (hover:none) and (pointer:coarse){
  #stage .ar-immersive:is([data-ar-frame="AR3-1"],[data-ar-frame="AR4"],[data-ar-frame="AR5"],[data-ar-frame="AR5-2"]) :is(.ar-copy,.ar-stigma-heading,.ar-whisper-main){text-shadow:0 0 2px rgba(255,255,255,.85),0 0 6px rgba(255,255,255,.65),0 0 12px rgba(255,255,255,.35);}
 }
+
+/* Responsive background bleed, in native design coordinates.
+   Only enable overflow on scenes whose background is an independent layer.
+   Preserve the original stage, all interaction coordinates and UI transforms. */
+#stage.mobile-bleed:is(.page-workbench,.page-03,.page-08a,.page-08b,.page-09,.page-10,.page-11,.page-12,.page-13,.page-14,.page-14done,.page-15,.page-16,.page-ar,.page-arOpen):not(.dcd-ar-handoff-stage){
+ contain:layout;overflow:visible;
+}
+#stage.mobile-bleed .rotate-preview{overflow:visible}
+#stage.mobile-bleed > .scene-content > img.bg{
+ left:calc(52px - var(--bleed-x,0px))!important;
+ top:calc(0px - var(--bleed-y,0px))!important;
+ width:calc(874px + 2 * var(--bleed-x,0px))!important;
+ height:calc(428px + 2 * var(--bleed-y,0px))!important;
+ object-fit:cover!important;
+}
+#stage.mobile-bleed .rotate-preview img.bg{
+ left:calc(0px - var(--bleed-rot-x,0px))!important;
+ top:calc(0px - var(--bleed-rot-y,0px))!important;
+ width:calc(926px + 2 * var(--bleed-rot-x,0px))!important;
+ height:calc(428px + 2 * var(--bleed-rot-y,0px))!important;
+ object-fit:cover!important;
+}
+#stage.mobile-bleed > .scene-content > .new-orange-tint,
+#stage.mobile-bleed > .scene-content > .new-orange-gradient{
+ inset:calc(0px - var(--bleed-y,0px)) auto auto calc(52px - var(--bleed-x,0px))!important;
+ width:calc(874px + 2 * var(--bleed-x,0px))!important;
+ height:calc(428px + 2 * var(--bleed-y,0px))!important;
+}
+#stage.mobile-bleed .rotate-preview :is(.new-orange-tint,.new-orange-gradient){
+ inset:calc(0px - var(--bleed-rot-y,0px)) auto auto calc(0px - var(--bleed-rot-x,0px))!important;
+ width:calc(926px + 2 * var(--bleed-rot-x,0px))!important;
+ height:calc(428px + 2 * var(--bleed-rot-y,0px))!important;
+}
+#stage.mobile-bleed :is(.new-orange-gradient)>div{
+ left:50%!important;top:50%!important;width:calc(428px + 2 * var(--bleed-y,0px))!important;height:calc(874px + 2 * var(--bleed-x,0px))!important;
+ transform:translate(-50%,-50%) rotate(90deg)!important;
+}
+#stage.mobile-bleed .ar-prescription-background{
+ left:calc(0px - var(--bleed-x,0px))!important;
+ top:calc(0px - var(--bleed-y,0px))!important;
+ width:calc(428px + 2 * var(--bleed-x,0px))!important;
+ height:calc(926px + 2 * var(--bleed-y,0px))!important;
+}
+#stage.mobile-bleed .ar-fixed-bg img.ar-fixed-bg-image{
+ inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;
+}
+#stage.mobile-bleed .ar-fixed-gradient{inset:0!important;width:100%!important;height:100%!important}
+#stage.mobile-bleed .rotate-preview .new-orange-gradient>div{width:calc(428px + 2 * var(--bleed-rot-y,0px))!important;height:calc(926px + 2 * var(--bleed-rot-x,0px))!important}
