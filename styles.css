@@ -2082,50 +2082,50 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 /* Responsive background bleed, in native design coordinates.
    Only enable overflow on scenes whose background is an independent layer.
    Preserve the original stage, all interaction coordinates and UI transforms. */
-#stage.mobile-bleed:is(.page-workbench,.page-03,.page-08a,.page-08b,.page-09,.page-10,.page-11,.page-12,.page-13,.page-14,.page-14done,.page-15,.page-16,.page-ar,.page-arOpen):not(.dcd-ar-handoff-stage){
+#stage[data-mobile-bleed="true"]:is(.page-workbench,.page-03,.page-08a,.page-08b,.page-09,.page-10,.page-11,.page-12,.page-13,.page-14,.page-14done,.page-15,.page-16,.page-ar,.page-arOpen):not(.dcd-ar-handoff-stage){
  contain:layout;overflow:visible;
 }
-#stage.mobile-bleed .rotate-preview{overflow:visible}
-#stage.mobile-bleed > .scene-content > img.bg{
+#stage[data-mobile-bleed="true"] .rotate-preview{overflow:visible}
+#stage[data-mobile-bleed="true"] > .scene-content > img.bg{
  left:calc(52px - var(--bleed-x,0px))!important;
  top:calc(0px - var(--bleed-y,0px))!important;
  width:calc(874px + 2 * var(--bleed-x,0px))!important;
  height:calc(428px + 2 * var(--bleed-y,0px))!important;
  object-fit:cover!important;
 }
-#stage.mobile-bleed .rotate-preview img.bg{
+#stage[data-mobile-bleed="true"] .rotate-preview img.bg{
  left:calc(0px - var(--bleed-rot-x,0px))!important;
  top:calc(0px - var(--bleed-rot-y,0px))!important;
  width:calc(926px + 2 * var(--bleed-rot-x,0px))!important;
  height:calc(428px + 2 * var(--bleed-rot-y,0px))!important;
  object-fit:cover!important;
 }
-#stage.mobile-bleed > .scene-content > .new-orange-tint,
-#stage.mobile-bleed > .scene-content > .new-orange-gradient{
+#stage[data-mobile-bleed="true"] > .scene-content > .new-orange-tint,
+#stage[data-mobile-bleed="true"] > .scene-content > .new-orange-gradient{
  inset:calc(0px - var(--bleed-y,0px)) auto auto calc(52px - var(--bleed-x,0px))!important;
  width:calc(874px + 2 * var(--bleed-x,0px))!important;
  height:calc(428px + 2 * var(--bleed-y,0px))!important;
 }
-#stage.mobile-bleed .rotate-preview :is(.new-orange-tint,.new-orange-gradient){
+#stage[data-mobile-bleed="true"] .rotate-preview :is(.new-orange-tint,.new-orange-gradient){
  inset:calc(0px - var(--bleed-rot-y,0px)) auto auto calc(0px - var(--bleed-rot-x,0px))!important;
  width:calc(926px + 2 * var(--bleed-rot-x,0px))!important;
  height:calc(428px + 2 * var(--bleed-rot-y,0px))!important;
 }
-#stage.mobile-bleed :is(.new-orange-gradient)>div{
+#stage[data-mobile-bleed="true"] :is(.new-orange-gradient)>div{
  left:50%!important;top:50%!important;width:calc(428px + 2 * var(--bleed-y,0px))!important;height:calc(874px + 2 * var(--bleed-x,0px))!important;
  transform:translate(-50%,-50%) rotate(90deg)!important;
 }
-#stage.mobile-bleed .ar-prescription-background{
+#stage[data-mobile-bleed="true"] .ar-prescription-background{
  left:calc(0px - var(--bleed-x,0px))!important;
  top:calc(0px - var(--bleed-y,0px))!important;
  width:calc(428px + 2 * var(--bleed-x,0px))!important;
  height:calc(926px + 2 * var(--bleed-y,0px))!important;
 }
-#stage.mobile-bleed .ar-fixed-bg img.ar-fixed-bg-image{
+#stage[data-mobile-bleed="true"] .ar-fixed-bg img.ar-fixed-bg-image{
  inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;
 }
-#stage.mobile-bleed .ar-fixed-gradient{inset:0!important;width:100%!important;height:100%!important}
-#stage.mobile-bleed .rotate-preview .new-orange-gradient>div{width:calc(428px + 2 * var(--bleed-rot-y,0px))!important;height:calc(926px + 2 * var(--bleed-rot-x,0px))!important}
+#stage[data-mobile-bleed="true"] .ar-fixed-gradient{inset:0!important;width:100%!important;height:100%!important}
+#stage[data-mobile-bleed="true"] .rotate-preview .new-orange-gradient>div{width:calc(428px + 2 * var(--bleed-rot-y,0px))!important;height:calc(926px + 2 * var(--bleed-rot-x,0px))!important}
 
 /* Mobile handoff snapshot keeps the same expanded background as the source. */
 .dcd-ar-old-page.mobile-bleed,.dcd-ar-old-page.mobile-bleed .rotate-preview{overflow:visible;background:transparent}
@@ -2161,22 +2161,30 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 
 .dcd-ar-old-page.mobile-bleed .rotate-preview .new-orange-gradient>div{width:calc(428px + 2 * var(--bleed-rot-y,0px))!important;height:calc(926px + 2 * var(--bleed-rot-x,0px))!important}
 
-#viewport:has(#stage.mobile-bleed).dcd-ar-warm-bridge{background:transparent!important}
-#stage.mobile-bleed.dcd-ar-handoff-stage{contain:layout;overflow:visible;background:transparent!important}
+#viewport:has(#stage[data-mobile-bleed="true"]).dcd-ar-warm-bridge{background:transparent!important}
+#stage[data-mobile-bleed="true"].dcd-ar-handoff-stage{contain:layout;overflow:visible;background:transparent!important}
 /* Ticker clipping follows the physical screen, not the artboard edge. */
-#stage.mobile-bleed .new-ticker,.dcd-ar-old-page.mobile-bleed .new-ticker{top:calc(0px - var(--bleed-y,0px))!important;height:calc(428px + 2 * var(--bleed-y,0px))!important}
-#stage.mobile-bleed .rotate-preview .new-ticker,.dcd-ar-old-page.mobile-bleed .rotate-preview .new-ticker{top:calc(0px - var(--bleed-rot-y,0px))!important;height:calc(428px + 2 * var(--bleed-rot-y,0px))!important}
+#stage[data-mobile-bleed="true"] .new-ticker,.dcd-ar-old-page.mobile-bleed .new-ticker{top:calc(0px - var(--bleed-y,0px))!important;height:calc(428px + 2 * var(--bleed-y,0px))!important}
+#stage[data-mobile-bleed="true"] .rotate-preview .new-ticker,.dcd-ar-old-page.mobile-bleed .rotate-preview .new-ticker{top:calc(0px - var(--bleed-rot-y,0px))!important;height:calc(428px + 2 * var(--bleed-rot-y,0px))!important}
 
 /* The live camera and all camera-coordinate overlays share the same
    centered, uniform cover transform. The fixed design UI does not scale. */
-#stage.mobile-bleed.page-arFace{contain:layout;overflow:visible}
-#stage.mobile-bleed.page-arFace .ar-immersive{overflow:visible}
-#stage.mobile-bleed.page-arFace .ar-immersive > :is(.ar-portrait-camera,.ar-person-segment,.ar-face-warp,.ar-organza-stack,.ar-matting-video,.ar-medium-live-video,.ar-group3-figma,.ar-flash){
+#stage[data-mobile-bleed="true"].page-arFace{contain:layout;overflow:visible}
+#stage[data-mobile-bleed="true"].page-arFace .ar-immersive{overflow:visible}
+#stage[data-mobile-bleed="true"].page-arFace .ar-immersive > :is(.ar-portrait-camera,.ar-person-segment,.ar-face-warp,.ar-organza-stack,.ar-matting-video,.ar-medium-live-video,.ar-group3-figma,.ar-flash){
  scale:var(--ar-cover,1);transform-origin:50% 50%;
 }
-#stage.mobile-bleed.page-arFace .ar-immersive > .ar-ending-hit{
+#stage[data-mobile-bleed="true"].page-arFace .ar-immersive > .ar-ending-hit{
  inset:calc(0px - var(--bleed-y,0px)) calc(0px - var(--bleed-x,0px));
 }
-#stage.mobile-bleed .rotate-preview .new-ticker,.dcd-ar-old-page.mobile-bleed .rotate-preview .new-ticker{
+#stage[data-mobile-bleed="true"] .rotate-preview .new-ticker,.dcd-ar-old-page.mobile-bleed .rotate-preview .new-ticker{
  top:var(--ticker-rot-top,0px)!important;height:var(--ticker-rot-height,428px)!important;
 }
+
+/* Incoming prescription overlay must cover exactly the same mobile bleed as
+   the outgoing machine. Its image is nested one level deeper than the scene. */
+#stage[data-mobile-bleed="true"] > .scene-content > .pack-flight-next > img.bg{
+ left:calc(52px - var(--bleed-x,0px))!important;top:calc(0px - var(--bleed-y,0px))!important;
+ width:calc(874px + 2 * var(--bleed-x,0px))!important;height:calc(428px + 2 * var(--bleed-y,0px))!important;object-fit:cover!important;
+}
+#stage[data-mobile-bleed="true"] .pack-flight-next,#stage[data-mobile-bleed="true"] .pack-flight-overlay{overflow:visible}
