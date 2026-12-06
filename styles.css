@@ -2212,17 +2212,40 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
  transition:scale 1.8s ease-in-out,filter 1.8s ease-in-out,-webkit-filter 1.8s ease-in-out,opacity 1.8s ease-in-out!important;
 }
 
-/* LinkX device chrome, adapted to the native DCD artboards.
-   Desktop only; never changes inner stage dimensions or pointer coordinates. */
+
+/* LinkX proportions, at DCD's native content size. The bezel and reserved
+   camera band are outside the rectangular content. No clipping of art. */
 #stage[data-desktop-mockup="true"]{
- border-radius:49px;overflow:hidden;
- box-shadow:0 0 0 9.55px #2d2d2d,0 0 0 11px #2d2d2d;
+ border-radius:0;overflow:hidden;contain:layout;isolation:isolate;
 }
-#stage[data-desktop-mockup="true"]::after{
+/* Exterior chrome is constructed with an opaque border around a transparent
+   rectangular aperture. The corner radius never intersects the artwork. */
+#stage[data-desktop-mockup="true"]::before,
+.dcd-ar-old-page.desktop-mockup::before{
+ content:"";position:absolute;pointer-events:none;z-index:1899;
+ inset:-58px -22px -22px;border:10px solid #2d2d2d;
+ border-radius:54px;box-shadow:0 0 0 0 #2d2d2d;
+ background:transparent;
+}
+#stage[data-desktop-mockup="true"]::after,
+.dcd-ar-old-page.desktop-mockup::after{
  content:"";position:absolute;z-index:1900;pointer-events:none;
- width:132px;height:33px;left:50%;top:11px;transform:translateX(-50%);
+ width:132px;height:33px;left:50%;top:-46px;transform:translateX(-50%);
  border-radius:999px;background:#101010;
 }
-#stage[data-desktop-mockup="true"]:is(.page-workbench,.page-08a,.page-08b,.page-09,.page-10,.page-11,.page-12,.page-13,.page-14,.page-14done,.page-15,.page-16)::after{
- width:33px;height:132px;left:11px;top:50%;transform:translateY(-50%);
+#stage[data-desktop-mockup="true"][data-mockup-landscape="true"]::before,
+.dcd-ar-old-page.desktop-mockup::before{inset:-22px -22px -22px -58px}
+#stage[data-desktop-mockup="true"][data-mockup-landscape="true"]::after,
+.dcd-ar-old-page.desktop-mockup::after{
+ width:33px;height:132px;left:-46px;top:50%;transform:translateY(-50%);
 }
+/* Keep original clipping on the content, but permit only device chrome to
+   paint outside. A separate clip on the stage would also cut its pseudo-elements. */
+#stage[data-desktop-mockup="true"],.dcd-ar-old-page.desktop-mockup{overflow:visible;contain:layout}
+#stage[data-desktop-mockup="true"] > .scene-content,
+.dcd-ar-old-page.desktop-mockup > .scene-content{clip-path:inset(0 0 0 52px)}
+/* Instagram artwork already reserves the upper camera region. */
+#stage[data-desktop-mockup="true"].page-reel0::before,
+#stage[data-desktop-mockup="true"].page-00::before{inset:-12px;border-radius:54px}
+#stage[data-desktop-mockup="true"].page-reel0::after,
+#stage[data-desktop-mockup="true"].page-00::after{top:11px}
