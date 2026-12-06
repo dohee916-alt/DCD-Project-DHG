@@ -2073,3 +2073,11 @@ canvas.figure{object-fit:contain!important}
 /* Suppress native touch flash without removing keyboard focus indicators. */
 html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 @media (hover:none) and (pointer:coarse){#stage :focus:not(:focus-visible){outline:none;}}
+
+/* Mobile surround: retain native scene geometry and extend only background. */
+@media (hover:none) and (pointer:coarse){
+ #viewport:has(#stage .rotate-preview){background:#d8e6f1 url('assets/figma-render/workbench-bg@2x.png') center/cover no-repeat;}
+ #viewport:has(#stage.page-reel0){background:#0d1015;}
+ #viewport:has(#stage .ar-immersive.ar-final-mode),#viewport:has(#stage .ar-immersive.ar-receipt-tint){background:#f8d7ca;}
+ #stage .ar-immersive:is([data-ar-frame="AR3-1"],[data-ar-frame="AR4"],[data-ar-frame="AR5"],[data-ar-frame="AR5-2"]) :is(.ar-copy,.ar-stigma-heading,.ar-whisper-main){text-shadow:0 0 2px rgba(255,255,255,.85),0 0 6px rgba(255,255,255,.65),0 0 12px rgba(255,255,255,.35);}
+}
