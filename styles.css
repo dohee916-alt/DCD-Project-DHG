@@ -2350,3 +2350,10 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
  width:calc(428px + 2 * var(--desk-x) + 4px)!important;
  height:calc(926px + 2 * var(--desk-y) + var(--desk-notch-y) + 4px)!important;
 }
+
+/* During the desktop AR turn, the actual screen and the actual bezel are
+   children of ONE rotating/scaling assembly. Its dimensions are the same
+   native 448 x (448*2870/1357) phone dimensions as the upright bezel. */
+.dcd-desktop-turn-rig{position:absolute;left:50%;top:50%;width:448px;height:calc(448px * 2870 / 1357);transform-origin:50% 50%;overflow:visible;z-index:4;pointer-events:none}
+.dcd-desktop-turn-rig > #stage{pointer-events:none}
+.dcd-desktop-turn-rig > #desktop-phone-chrome{pointer-events:none}

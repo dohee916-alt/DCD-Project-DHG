@@ -1338,16 +1338,32 @@ async function beginAr(){
     if(!mobile){
       // Desktop only: rotate the actual AR stage as ONE complete screen.
       const chrome=view.querySelector('#desktop-phone-chrome');
-      const chromeTurn=chrome?.animate([{transform:sidewaysChromeTransform},{transform:uprightChromeTransform}],{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'forwards'});
-      const screenTurn=stage.animate([
-        {transform:sidewaysPortraitTransform},
-        {transform:centeredNativeTransform}
-      ],{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'forwards'});
-      if(chromeTurn)chromeTurn.startTime=screenTurn.startTime??document.timeline.currentTime;
-      await screenTurn.finished;
-      stage.style.left=nativeLeft;stage.style.top=nativeTop;stage.style.transform=nativeTransform;
-      screenTurn.cancel();
-      if(chrome){chrome.style.transform=nativeChromeTransform;chromeTurn?.cancel();}
+      // One physical assembly: both children keep fixed local coordinates.
+      // Only their common parent animates; no independent transform tracks.
+      const rig=document.createElement('div');
+      rig.className='dcd-desktop-turn-rig';
+      rig.style.transform=sidewaysChromeTransform;
+      view.insertBefore(rig,chrome||stage);
+      rig.appendChild(stage);
+      if(chrome)rig.appendChild(chrome);
+      stage.style.left='50%';stage.style.top='50%';
+      stage.style.transform='translate(-50%,-50%) translateY(21px) scale('+portraitContentFit+')';
+      if(chrome)chrome.style.transform='translate(-50%,-50%)';
+      let rotation;
+      try{
+        rotation=rig.animate([
+          {transform:sidewaysChromeTransform},
+          {transform:uprightChromeTransform}
+        ],{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'forwards'});
+        await rotation.finished;
+      }finally{
+        // Reparent before cancelling so the final paint is the native pose.
+        if(chrome){view.insertBefore(chrome,rig);chrome.style.transform=nativeChromeTransform;}
+        view.insertBefore(stage,rig);
+        stage.style.left=nativeLeft;stage.style.top=nativeTop;stage.style.transform=nativeTransform;
+        rotation?.cancel();
+        rig.remove();
+      }
     }
     stage.style.transform=nativeTransform;
   }catch(error){console.warn('[DCD] AR transition:',error);}
