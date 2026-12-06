@@ -2291,7 +2291,12 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 #stage[data-desktop-mockup="true"] .ar-fixed-gradient{inset:0!important;width:100%!important;height:100%!important}
 #stage[data-desktop-mockup="true"].page-arFace .ar-immersive{overflow:visible}
 #stage[data-desktop-mockup="true"].page-arFace .ar-immersive > :is(.ar-portrait-camera,.ar-person-segment,.ar-face-warp,.ar-organza-stack,.ar-matting-video,.ar-medium-live-video,.ar-group3-figma,.ar-flash){
- scale:var(--desk-cover,1);transform-origin:50% 50%;
+ /* The aperture extends farther above than below the native artboard.
+    Center all camera-coordinate layers on the aperture, not the artboard.
+    A two-native-pixel overscan covers rounded-edge rasterization. */
+ scale:calc(var(--desk-cover,1) + .01);
+ translate:0 calc(-.5 * var(--desk-notch-y,0px));
+ transform-origin:50% 50%;
 }
 #stage[data-desktop-mockup="true"].page-arFace .ar-immersive.ar-final-mode::before{
  content:"";position:absolute;pointer-events:none;z-index:0;inset:calc(-1 * (var(--desk-y) + var(--desk-notch-y))) calc(-1 * var(--desk-x)) calc(-1 * var(--desk-y));
@@ -2357,3 +2362,14 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 .dcd-desktop-turn-rig{position:absolute;left:50%;top:50%;width:448px;height:calc(448px * 2870 / 1357);transform-origin:50% 50%;overflow:visible;z-index:4;pointer-events:none}
 .dcd-desktop-turn-rig > #stage{pointer-events:none}
 .dcd-desktop-turn-rig > #desktop-phone-chrome{pointer-events:none}
+
+/* Desktop live AR: close the subpixel seam beneath the opaque bezel. */
+#stage[data-desktop-mockup="true"].page-arFace{
+ clip-path:inset(calc(-1 * (var(--desk-y) + var(--desk-notch-y)) - 2px) calc(-1 * var(--desk-x) - 2px) calc(-1 * var(--desk-y) - 2px) calc(-1 * var(--desk-x) - 2px) round calc(var(--desk-radius) + 2px))!important;
+}
+#stage[data-desktop-mockup="true"].page-arFace .ar-immersive.ar-final-mode:is(.ar-ending-color-ready,[data-ar-frame="AR10"]) > .ar-portrait-camera{
+ scale:calc((var(--desk-cover,1) + .01) * 1.28);
+}
+#stage[data-desktop-mockup="true"].page-arFace .ar-immersive.ar-final-mode::before{
+ inset:calc(-1 * (var(--desk-y) + var(--desk-notch-y)) - 2px) calc(-1 * var(--desk-x) - 2px) calc(-1 * var(--desk-y) - 2px);
+}
