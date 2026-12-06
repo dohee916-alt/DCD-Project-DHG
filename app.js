@@ -169,8 +169,15 @@ function fit(){
  const ar=['ar','arOpen','arFace'].includes(s.page);
  const sideways=ar&&phoneDevice()&&W>H;
  v.classList.toggle('workbench-viewport',w>h);
- const framePad=phoneDevice()?0:18;
- scale=sideways?Math.min(W/h,H/w):Math.min(Math.max(1,W-framePad*2)/w,Math.max(1,H-framePad*2)/h);
+ const desktop=!phoneDevice();
+ const landscape=w>h;
+ // LinkX: 45px screen radius and 120x30 pill at a 390px reference width.
+ // The authored rectangle sits completely inside the curved display.
+ const outerW=w+(landscape?80:44);
+ const outerH=h+(landscape?44:80);
+ scale=sideways?Math.min(W/h,H/w):desktop
+   ?Math.min(Math.max(1,W-24)/outerW,Math.max(1,H-24)/outerH)
+   :Math.min(W/w,H/h);
  stage.style.width=w+'px';stage.style.height=h+'px';
  stage.style.clipPath='none';
  stage.style.transform='translate(-50%,-50%) rotate('+(sideways?-90:0)+'deg) scale('+scale+')';
@@ -195,6 +202,7 @@ function fit(){
  // Desktop device chrome follows the existing stage, including rotation.
  // Reserve exterior bezel space without changing the native artboard.
  stage.dataset.desktopMockup=String(!mobile);
+ stage.dataset.mockupLandscape=String(landscape);
 
 
  stage.dataset.orientation=sideways?'rotated':'normal';
@@ -1122,6 +1130,7 @@ async function beginAr(){
     visual.appendChild(sceneCopy);
     oldLayer.appendChild(visual);
   }else oldLayer.appendChild(sceneCopy);
+  if(!phoneDevice())oldLayer.classList.add('desktop-mockup');
   sceneCopy.querySelector('.new-pack-assembly')?.remove();
   // The outgoing prescription fades away with its screen.
   // Keep the incoming title inside the AR stage, not in a separate layer.
@@ -1149,7 +1158,7 @@ async function beginAr(){
   // sideways. This is intentionally different from its upright portrait fit:
   // the blister must finish growing during the flight, and the desktop
   // screen-turn must interpolate the two real viewport-relative scales.
-  const landscapeArScale=Math.min(view.clientWidth/926,view.clientHeight/428);
+  const landscapeArScale=mobile?Math.min(view.clientWidth/926,view.clientHeight/428):Math.min(Math.max(1,view.clientWidth-24)/1006,Math.max(1,view.clientHeight-24)/472);
   const sidewaysPortraitTransform='translate(-50%,-50%) rotate(-90deg) scale('+landscapeArScale+')';
   if(!mobile){
     stage.style.transform=sidewaysPortraitTransform;
