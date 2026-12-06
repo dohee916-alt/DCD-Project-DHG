@@ -460,7 +460,7 @@ function startNewTickers(){
       if(!track.isConnected||track.dataset.running==='1')return;
       const first=track.firstElementChild;
       const distance=first?.offsetHeight||0;
-      if(distance<428)return;
+      if(distance<track.parentElement.clientHeight)return;
       track.style.top=(-distance)+'px';
       track.dataset.running='1';
       track.animate(
@@ -1076,6 +1076,10 @@ async function beginAr(){
   oldLayer.className='dcd-ar-old-page page-'+webPage;
   oldLayer.style.setProperty('--dcd-old-scale',String(scale));
   const sceneCopy=oldScene.cloneNode(true);
+  if(phoneDevice()){
+    oldLayer.classList.add('mobile-bleed');
+    for(const prop of ['--bleed-x','--bleed-y','--bleed-rot-x','--bleed-rot-y'])oldLayer.style.setProperty(prop,stage.style.getPropertyValue(prop));
+  }
   copyRenderedCanvases(oldScene,sceneCopy);
   // The outgoing WEB15/16 scene may already be displayed in a portrait
   // phone's landscape wrapper. Clone that same visual geometry into the
@@ -1119,8 +1123,10 @@ async function beginAr(){
   if(!mobile){
     stage.style.transform=sidewaysPortraitTransform;
   }
-  stage.style.opacity='0';
+  stage.style.opacity=mobile?'1':'0';
   stage.classList.add('dcd-ar-handoff-stage');
+  const incomingPack=stage.querySelector('.ar-pack-flip');
+  if(mobile&&incomingPack)incomingPack.style.opacity='0';
   // Prevent the separate default AR-entry animation from replaying when
   // the handoff class is removed; otherwise the blister snaps and flips again.
   ['.ar-pack-flip','.ar-orange-background','.ar-headline'].forEach(selector=>{
@@ -1132,9 +1138,11 @@ async function beginAr(){
   // Keep the portrait AR gradient invisible through blister flight and
   // desktop screen rotation; reveal only when orientation has settled.
   const incomingGradient=stage.querySelector('.ar-orange-background');
-  if(incomingGradient)incomingGradient.style.opacity='0';
+  if(incomingGradient)incomingGradient.style.opacity=mobile?'1':'0';
   const target=stage.querySelector('.ar-intact-clear')?.getBoundingClientRect();
   if(!target){
+    if(incomingPack)incomingPack.style.opacity='1';
+    stage.classList.remove('dcd-ar-handoff-stage');
     stage.style.opacity='1';stage.style.transform=nativeTransform;
     if(incomingGradient)incomingGradient.style.opacity='1';
     if(incomingHeading)incomingHeading.style.opacity='1';
@@ -1228,6 +1236,7 @@ async function beginAr(){
     }
     // The entire sideways AR screen is visible before desktop rotation.
     if(incomingGradient)incomingGradient.style.opacity='1';
+    if(incomingPack)incomingPack.style.opacity='1';
     stage.style.opacity='1';
     const disappear=flying.animate([{opacity:1},{opacity:0}],
       {duration:220,easing:'ease-out',fill:'forwards'});
@@ -1245,6 +1254,7 @@ async function beginAr(){
     stage.style.transform=nativeTransform;
   }catch(error){console.warn('[DCD] AR transition:',error);}
   finally{
+    if(incomingPack)incomingPack.style.opacity='1';
     if(incomingGradient)incomingGradient.style.opacity='1';
     if(incomingHeading)incomingHeading.style.opacity='1';
     stage.style.transform=nativeTransform;stage.style.opacity='1';
