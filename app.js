@@ -178,7 +178,7 @@ function fit(){
  const outerW=landscape?phoneH:phoneW;
  const outerH=landscape?phoneW:phoneH;
  const apertureW=outerW-20,apertureH=outerH-20;
- const safe=desktop&&!instagram?42:0;
+ const safe=desktop&&!instagram?(landscape?Math.max(0,apertureW-w):42):0;
  const innerW=apertureW-(landscape?safe:0),innerH=apertureH-(landscape?0:safe);
  const contentFit=desktop?Math.min(innerW/w,innerH/h):1;
  const phoneScale=Math.min(Math.max(1,W-24)/outerW,Math.max(1,H-24)/outerH);
@@ -1135,6 +1135,9 @@ async function beginAr(){
   // A viewport-level overlay is independent of either scene's native 874×428
   // or 428×926 coordinate system. No current animation or figures are modified.
   const originalRect=oldPack.getBoundingClientRect();
+  const oldStageLeft=stage.style.left,oldStageTop=stage.style.top;
+  const oldChrome=document.querySelector('#desktop-phone-chrome');
+  const oldPhoneScale=oldChrome?new DOMMatrixReadOnly(getComputedStyle(oldChrome).transform).a:scale;
   const wrapper=document.createElement('div');
   wrapper.className='dcd-ar-handoff';
   wrapper.setAttribute('aria-hidden','true');
@@ -1157,7 +1160,11 @@ async function beginAr(){
     visual.appendChild(sceneCopy);
     oldLayer.appendChild(visual);
   }else oldLayer.appendChild(sceneCopy);
-  if(!phoneDevice())oldLayer.classList.add('desktop-mockup');
+  if(!phoneDevice()){
+    oldLayer.classList.add('desktop-mockup');
+    oldLayer.style.left=oldStageLeft;oldLayer.style.top=oldStageTop;
+    for(const prop of ['--desk-x','--desk-y','--desk-notch-x','--desk-notch-y','--desk-radius'])oldLayer.style.setProperty(prop,stage.style.getPropertyValue(prop));
+  }
   sceneCopy.querySelector('.new-pack-assembly')?.remove();
   // The outgoing prescription fades away with its screen.
   // Keep the incoming title inside the AR stage, not in a separate layer.
@@ -1179,6 +1186,7 @@ async function beginAr(){
   // On desktop the AR stage begins rotated into that same landscape viewport.
   setPage('ar');
   const nativeTransform=stage.style.transform;
+  const nativeLeft=stage.style.left,nativeTop=stage.style.top;
   const nativeChromeTransform=view.querySelector('#desktop-phone-chrome')?.style.transform;
   const mobile=phoneDevice();
   const sw=Math.min(view.clientWidth/874,view.clientHeight/428);
@@ -1187,10 +1195,18 @@ async function beginAr(){
   // the blister must finish growing during the flight, and the desktop
   // screen-turn must interpolate the two real viewport-relative scales.
   const landscapeArScale=mobile?Math.min(view.clientWidth/926,view.clientHeight/428):Math.min(Math.max(1,view.clientWidth-24)/(448*2870/1357),Math.max(1,view.clientHeight-24)/448);
-  const sidewaysPortraitTransform='translate(-50%,-50%) rotate(-90deg) scale('+landscapeArScale+')';
+  // Same physical phone scale as the outgoing landscape frame; the AR
+  // content has its own uniform fit, as in the final portrait view.
+  const portraitPhoneScale=Math.min(Math.max(1,view.clientWidth-24)/448,Math.max(1,view.clientHeight-24)/(448*2870/1357));
+  const portraitContentFit=scale/portraitPhoneScale;
+  const turnScale=mobile?landscapeArScale:oldPhoneScale;
+  const turnContentScale=mobile?landscapeArScale:turnScale*portraitContentFit;
+  const sidewaysPortraitTransform='translate(-50%,-50%) translate(-'+(mobile?0:21*turnScale)+'px,0px) rotate(-90deg) scale('+turnContentScale+')';
+  const centeredNativeTransform=mobile?nativeTransform:'translate(-50%,-50%) translate(0px,'+(21*portraitPhoneScale)+'px) rotate(0deg) scale('+scale+')';
   if(!mobile){
+    stage.style.left='50%';stage.style.top='50%';
     stage.style.transform=sidewaysPortraitTransform;
-    const chrome=view.querySelector('#desktop-phone-chrome');if(chrome)chrome.style.transform='translate(-50%,-50%) rotate(-90deg) scale('+landscapeArScale+')';
+    const chrome=view.querySelector('#desktop-phone-chrome');if(chrome)chrome.style.transform='translate(-50%,-50%) rotate(-90deg) scale('+turnScale+')';
   }
   stage.style.opacity=mobile?'1':'0';
   stage.classList.add('dcd-ar-handoff-stage');
@@ -1212,7 +1228,8 @@ async function beginAr(){
   if(!target){
     if(incomingPack)incomingPack.style.opacity='1';
     stage.classList.remove('dcd-ar-handoff-stage');
-    stage.style.opacity='1';stage.style.transform=nativeTransform;
+    stage.style.opacity='1';stage.style.transform=nativeTransform;stage.style.left=nativeLeft;stage.style.top=nativeTop;
+    const chrome=view.querySelector('#desktop-phone-chrome');if(chrome&&nativeChromeTransform)chrome.style.transform=nativeChromeTransform;
     if(incomingGradient)incomingGradient.style.opacity='1';
     if(incomingHeading)incomingHeading.style.opacity='1';
     view.classList.remove('dcd-ar-warm-bridge');
@@ -1317,9 +1334,10 @@ async function beginAr(){
       const chromeTurn=chrome?.animate([{transform:chrome.style.transform},{transform:nativeChromeTransform}],{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'forwards'});
       const screenTurn=stage.animate([
         {transform:sidewaysPortraitTransform},
-        {transform:nativeTransform}
+        {transform:centeredNativeTransform}
       ],{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'forwards'});
       await screenTurn.finished;
+      stage.style.left=nativeLeft;stage.style.top=nativeTop;stage.style.transform=nativeTransform;
       screenTurn.cancel();
       if(chrome){chrome.style.transform=nativeChromeTransform;chromeTurn?.cancel();}
     }
@@ -1329,7 +1347,7 @@ async function beginAr(){
     if(incomingPack)incomingPack.style.opacity='1';
     if(incomingGradient)incomingGradient.style.opacity='1';
     if(incomingHeading)incomingHeading.style.opacity='1';
-    stage.style.transform=nativeTransform;stage.style.opacity='1';
+    stage.style.left=nativeLeft;stage.style.top=nativeTop;stage.style.transform=nativeTransform;stage.style.opacity='1';
     const chrome=view.querySelector('#desktop-phone-chrome');if(chrome)chrome.style.transform=nativeChromeTransform;
     // The finished pack is already at its destination. Do not replay the
     // AR's standalone "arrive from above" animation after handoff completes.

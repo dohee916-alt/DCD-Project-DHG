@@ -2330,3 +2330,12 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 #viewport:has(#stage[data-desktop-mockup="true"].page-reel0) #desktop-phone-chrome::before{
  z-index:0;
 }
+
+/* A single external phone persists through the WEB-to-AR handoff. The
+   outgoing snapshot supplies only artwork, never a second bezel or notch. */
+.dcd-ar-old-page.desktop-mockup::before,.dcd-ar-old-page.desktop-mockup::after{content:none!important;display:none!important}
+.dcd-ar-old-page.desktop-mockup{background:transparent;clip-path:inset(calc(-1 * var(--desk-y,0px)) calc(-1 * var(--desk-x,0px)) calc(-1 * var(--desk-y,0px)) calc(-1 * (var(--desk-x,0px) + var(--desk-notch-x,0px))) round var(--desk-radius,49px))}
+.dcd-ar-old-page.desktop-mockup > .scene-content{clip-path:none!important}
+.dcd-ar-old-page.desktop-mockup > .scene-content > :is(img.bg,.new-orange-tint,.new-orange-gradient){left:calc(52px - var(--desk-x,0px) - var(--desk-notch-x,0px))!important;top:calc(-1 * var(--desk-y,0px))!important;width:calc(874px + 2 * var(--desk-x,0px) + var(--desk-notch-x,0px))!important;height:calc(428px + 2 * var(--desk-y,0px))!important;object-fit:cover!important}
+.dcd-ar-old-page.desktop-mockup .new-orange-gradient>div{left:50%!important;top:50%!important;width:calc(428px + 2 * var(--desk-y,0px))!important;height:calc(874px + 2 * var(--desk-x,0px) + var(--desk-notch-x,0px))!important;transform:translate(-50%,-50%) rotate(90deg)!important}
+.dcd-ar-old-page.desktop-mockup .new-ticker{top:calc(-1 * var(--desk-y,0px))!important;height:calc(428px + 2 * var(--desk-y,0px))!important}
