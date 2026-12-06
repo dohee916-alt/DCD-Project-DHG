@@ -643,11 +643,11 @@ function create(root){
     const pitch=clamp((points[1].z-(points[10].z+points[152].z)*.5)*2,-.32,.32);
     const cw=fw*2.17,ch=fh*1.76;
     // Stabilize tracking without independently spinning the fitted veil.
-    const prev=faceCenter,alpha=.76;
+    const prev=faceCenter,alpha=.90;
     const fx=prev?mix(prev.x,cx,alpha):cx;
     const fy=prev?mix(prev.y,centerY,alpha):centerY;
-    const fwidth=prev?mix(prev.fw,fw,.73):fw;
-    const fheight=prev?mix(prev.fh,fh,.73):fh;
+    const fwidth=prev?mix(prev.fw,fw,.88):fw;
+    const fheight=prev?mix(prev.fh,fh,.88):fh;
     const roll=prev?mix(prev.roll||0,clamp(angle,-.14,.14),.67):clamp(angle,-.085,.085);
     faceCenter={x:fx,y:fy,cw:fwidth*2.17,ch:fheight*1.76,
       // When expensive hair segmentation is late, move the LAST measured
@@ -661,7 +661,7 @@ function create(root){
         const fresh=!!measured&&performance.now()-measured.at<1500;
         const raw=fresh?measured.curve||null:null;
         // Do not follow a frozen cutout outline when the camera moves.
-        const prior=fresh?prev?.crownCurve:null;
+        const prior=prev?.crownCurve||null;
         const shifted=prior?.map(point=>({
           x:point.x+(fx-prev.x)/W,
           y:point.y+(fy-prev.y)/H
@@ -821,7 +821,7 @@ function create(root){
              // not the scalp crown. Follow a skull dome above it instead.
              const fallbackY=foreheadFallbackY(faceCenter,px);
              const crownY=Number.isFinite(measuredY)?measuredY:fallbackY;
-             const py=clamp((crownY-12-scalpClearance(faceCenter.fw)-faceCenter.y)/faceCenter.fw,-2.65,-.35);
+             const py=clamp((crownY-12-faceCenter.fw*.08-scalpClearance(faceCenter.fw)-faceCenter.y)/faceCenter.fw,-2.65,-.35);
              p.x=p.ox=px;p.z=p.oz=pz;p.y=p.oy=py;continue;
            }
           const vx=(p.x-p.ox)*.94,vy=(p.y-p.oy)*.94,vz=(p.z-p.oz)*.94;
