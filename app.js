@@ -180,6 +180,13 @@ function fit(){
  stage.style.setProperty('--bleed-y',extraY+'px');
  stage.style.setProperty('--bleed-rot-x',(extraY/1.0595)+'px');
  stage.style.setProperty('--bleed-rot-y',(extraX/1.0595)+'px');
+ // Shared uniform camera composite scale. All camera-space overlays use
+ // this exact factor, independent of the authored text / button layout.
+ stage.style.setProperty('--ar-cover',String(Math.max(1,(w+2*extraX)/w,(h+2*extraY)/h)));
+ const tickerTop=(440.7-428-extraX)/1.0595;
+ const tickerHeight=(428+2*extraX)/1.0595;
+ stage.style.setProperty('--ticker-rot-top',tickerTop+'px');
+ stage.style.setProperty('--ticker-rot-height',tickerHeight+'px');
  stage.classList.toggle('mobile-bleed',mobile);
 
  stage.dataset.orientation=sideways?'rotated':'normal';
@@ -460,7 +467,8 @@ function startNewTickers(){
       if(!track.isConnected||track.dataset.running==='1')return;
       const first=track.firstElementChild;
       const distance=first?.offsetHeight||0;
-      if(distance<track.parentElement.clientHeight)return;
+      if(!distance)return;
+      while(track.children.length<Math.ceil(track.parentElement.clientHeight/distance)+3)track.appendChild(first.cloneNode(true));
       track.style.top=(-distance)+'px';
       track.dataset.running='1';
       track.animate(
@@ -1078,7 +1086,7 @@ async function beginAr(){
   const sceneCopy=oldScene.cloneNode(true);
   if(phoneDevice()){
     oldLayer.classList.add('mobile-bleed');
-    for(const prop of ['--bleed-x','--bleed-y','--bleed-rot-x','--bleed-rot-y'])oldLayer.style.setProperty(prop,stage.style.getPropertyValue(prop));
+    for(const prop of ['--bleed-x','--bleed-y','--bleed-rot-x','--bleed-rot-y','--ticker-rot-top','--ticker-rot-height'])oldLayer.style.setProperty(prop,stage.style.getPropertyValue(prop));
   }
   copyRenderedCanvases(oldScene,sceneCopy);
   // The outgoing WEB15/16 scene may already be displayed in a portrait
