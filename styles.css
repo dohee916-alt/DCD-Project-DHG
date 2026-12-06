@@ -2166,3 +2166,17 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 /* Ticker clipping follows the physical screen, not the artboard edge. */
 #stage.mobile-bleed .new-ticker,.dcd-ar-old-page.mobile-bleed .new-ticker{top:calc(0px - var(--bleed-y,0px))!important;height:calc(428px + 2 * var(--bleed-y,0px))!important}
 #stage.mobile-bleed .rotate-preview .new-ticker,.dcd-ar-old-page.mobile-bleed .rotate-preview .new-ticker{top:calc(0px - var(--bleed-rot-y,0px))!important;height:calc(428px + 2 * var(--bleed-rot-y,0px))!important}
+
+/* The live camera and all camera-coordinate overlays share the same
+   centered, uniform cover transform. The fixed design UI does not scale. */
+#stage.mobile-bleed.page-arFace{contain:layout;overflow:visible}
+#stage.mobile-bleed.page-arFace .ar-immersive{overflow:visible}
+#stage.mobile-bleed.page-arFace .ar-immersive > :is(.ar-portrait-camera,.ar-person-segment,.ar-face-warp,.ar-organza-stack,.ar-matting-video,.ar-medium-live-video,.ar-group3-figma,.ar-flash){
+ scale:var(--ar-cover,1);transform-origin:50% 50%;
+}
+#stage.mobile-bleed.page-arFace .ar-immersive > .ar-ending-hit{
+ inset:calc(0px - var(--bleed-y,0px)) calc(0px - var(--bleed-x,0px));
+}
+#stage.mobile-bleed .rotate-preview .new-ticker,.dcd-ar-old-page.mobile-bleed .rotate-preview .new-ticker{
+ top:var(--ticker-rot-top,0px)!important;height:var(--ticker-rot-height,428px)!important;
+}
