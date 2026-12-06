@@ -1201,17 +1201,24 @@ async function beginAr(){
   const portraitContentFit=scale/portraitPhoneScale;
   const turnScale=mobile?landscapeArScale:oldPhoneScale;
   const turnContentScale=mobile?landscapeArScale:turnScale*portraitContentFit;
-  const sidewaysPortraitTransform='translate(-50%,-50%) translate(-'+(mobile?0:21*turnScale)+'px,0px) rotate(-90deg) scale('+turnContentScale+')';
-  const centeredNativeTransform=mobile?nativeTransform:'translate(-50%,-50%) translate(0px,'+(21*portraitPhoneScale)+'px) rotate(0deg) scale('+scale+')';
+  // The safe-area translation lives INSIDE the rotation and phone scale.
+  // This makes the stage and the bezel a single rigid coordinate system at
+  // every interpolated frame, rather than two independent screen translations.
+  const phonePose=(angle,z)=>'translate(-50%,-50%) rotate('+angle+'deg) scale('+z+')';
+  const stagePose=(angle,z)=>phonePose(angle,z)+' translateY(21px) scale('+portraitContentFit+')';
+  const sidewaysPortraitTransform=mobile?'translate(-50%,-50%) rotate(-90deg) scale('+turnContentScale+')':stagePose(-90,turnScale);
+  const centeredNativeTransform=mobile?nativeTransform:stagePose(0,portraitPhoneScale);
+  const sidewaysChromeTransform=phonePose(-90,turnScale);
+  const uprightChromeTransform=phonePose(0,portraitPhoneScale);
   if(!mobile){
     stage.style.left='50%';stage.style.top='50%';
     stage.style.transform=sidewaysPortraitTransform;
-    const chrome=view.querySelector('#desktop-phone-chrome');if(chrome)chrome.style.transform='translate(-50%,-50%) rotate(-90deg) scale('+turnScale+')';
+    const chrome=view.querySelector('#desktop-phone-chrome');if(chrome)chrome.style.transform=sidewaysChromeTransform;
   }
-  stage.style.opacity=mobile?'1':'0';
+  stage.style.opacity='1';
   stage.classList.add('dcd-ar-handoff-stage');
   const incomingPack=stage.querySelector('.ar-pack-flip');
-  if(mobile&&incomingPack)incomingPack.style.opacity='0';
+  if(incomingPack)incomingPack.style.opacity='0';
   // Prevent the separate default AR-entry animation from replaying when
   // the handoff class is removed; otherwise the blister snaps and flips again.
   ['.ar-pack-flip','.ar-orange-background','.ar-headline'].forEach(selector=>{
@@ -1223,7 +1230,7 @@ async function beginAr(){
   // Keep the portrait AR gradient invisible through blister flight and
   // desktop screen rotation; reveal only when orientation has settled.
   const incomingGradient=stage.querySelector('.ar-orange-background');
-  if(incomingGradient)incomingGradient.style.opacity=mobile?'1':'0';
+  if(incomingGradient)incomingGradient.style.opacity='1';
   const target=stage.querySelector('.ar-intact-clear')?.getBoundingClientRect();
   if(!target){
     if(incomingPack)incomingPack.style.opacity='1';
@@ -1331,11 +1338,12 @@ async function beginAr(){
     if(!mobile){
       // Desktop only: rotate the actual AR stage as ONE complete screen.
       const chrome=view.querySelector('#desktop-phone-chrome');
-      const chromeTurn=chrome?.animate([{transform:chrome.style.transform},{transform:nativeChromeTransform}],{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'forwards'});
+      const chromeTurn=chrome?.animate([{transform:sidewaysChromeTransform},{transform:uprightChromeTransform}],{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'forwards'});
       const screenTurn=stage.animate([
         {transform:sidewaysPortraitTransform},
         {transform:centeredNativeTransform}
       ],{duration:800,easing:'cubic-bezier(.25,.7,.25,1)',fill:'forwards'});
+      if(chromeTurn)chromeTurn.startTime=screenTurn.startTime??document.timeline.currentTime;
       await screenTurn.finished;
       stage.style.left=nativeLeft;stage.style.top=nativeTop;stage.style.transform=nativeTransform;
       screenTurn.cancel();

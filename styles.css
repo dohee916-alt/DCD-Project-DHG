@@ -2339,3 +2339,14 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 .dcd-ar-old-page.desktop-mockup > .scene-content > :is(img.bg,.new-orange-tint,.new-orange-gradient){left:calc(52px - var(--desk-x,0px) - var(--desk-notch-x,0px))!important;top:calc(-1 * var(--desk-y,0px))!important;width:calc(874px + 2 * var(--desk-x,0px) + var(--desk-notch-x,0px))!important;height:calc(428px + 2 * var(--desk-y,0px))!important;object-fit:cover!important}
 .dcd-ar-old-page.desktop-mockup .new-orange-gradient>div{left:50%!important;top:50%!important;width:calc(428px + 2 * var(--desk-y,0px))!important;height:calc(874px + 2 * var(--desk-x,0px) + var(--desk-notch-x,0px))!important;transform:translate(-50%,-50%) rotate(90deg)!important}
 .dcd-ar-old-page.desktop-mockup .new-ticker{top:calc(-1 * var(--desk-y,0px))!important;height:calc(428px + 2 * var(--desk-y,0px))!important}
+
+/* The AR stage and phone bezel share a rotating local coordinate system.
+   Keep the original continuous orange backing visible during the flight. */
+#viewport.dcd-ar-warm-bridge:has(#stage[data-desktop-mockup="true"]){background:#e5edf6!important}
+#stage[data-desktop-mockup="true"].dcd-ar-handoff-stage{background:transparent!important}
+#stage[data-desktop-mockup="true"].dcd-ar-handoff-stage .ar-prescription-background{
+ left:calc(-1 * var(--desk-x) - 2px)!important;
+ top:calc(-1 * (var(--desk-y) + var(--desk-notch-y)) - 2px)!important;
+ width:calc(428px + 2 * var(--desk-x) + 4px)!important;
+ height:calc(926px + 2 * var(--desk-y) + var(--desk-notch-y) + 4px)!important;
+}
