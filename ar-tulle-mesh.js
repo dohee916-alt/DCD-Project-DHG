@@ -821,7 +821,7 @@ function create(root){
              // not the scalp crown. Follow a skull dome above it instead.
              const fallbackY=foreheadFallbackY(faceCenter,px);
              const crownY=Number.isFinite(measuredY)?measuredY:fallbackY;
-             const py=clamp((crownY-12-faceCenter.fw*.08-scalpClearance(faceCenter.fw)-faceCenter.y)/faceCenter.fw,-2.65,-.35);
+             const py=clamp((crownY-2-scalpClearance(faceCenter.fw)-faceCenter.y)/faceCenter.fw,-2.65,-.35);
              p.x=p.ox=px;p.z=p.oz=pz;p.y=p.oy=py;continue;
            }
           const vx=(p.x-p.ox)*.94,vy=(p.y-p.oy)*.94,vz=(p.z-p.oz)*.94;
