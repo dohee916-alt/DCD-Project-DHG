@@ -2226,19 +2226,19 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 #desktop-phone-chrome::before,
 .dcd-ar-old-page.desktop-mockup::before{
  content:"";position:absolute;left:50%;top:50%;
- width:var(--phone-w,1006px);height:var(--phone-h,472px);
+ box-sizing:border-box;width:var(--phone-w,1036.33px);height:var(--phone-h,490px);
  transform:translate(-50%,-50%);border:10px solid #2d2d2d;
- border-radius:54px;background:#d8e6f1;
+ border-radius:64.64px;background:#d8e6f1;
  pointer-events:none;
 }
 #desktop-phone-chrome::after,
 .dcd-ar-old-page.desktop-mockup::after{
- content:"";position:absolute;width:132px;height:30px;left:50%;top:-35px;
+ content:"";position:absolute;width:132px;height:33px;left:50%;top:-40px;
  transform:translateX(-50%);border-radius:999px;background:#101010;pointer-events:none;
 }
 #desktop-phone-chrome[data-landscape="true"]::after,
 .dcd-ar-old-page.desktop-mockup::after{
- width:30px;height:132px;left:-53px;top:50%;transform:translateY(-50%);
+ width:33px;height:132px;left:-65px;top:50%;transform:translateY(-50%);
 }
 /* The Instagram composition already reserves its top camera area. */
 #desktop-phone-chrome[data-instagram="true"]::after{display:none}
