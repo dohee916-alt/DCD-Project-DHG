@@ -174,8 +174,9 @@ function fit(){
  // LinkX: 45px screen radius and 120x30 pill at a 390px reference width.
  // The authored rectangle sits completely inside the curved display.
  const instagram=['reel0','00'].includes(s.page);
- const outerW=landscape?1006:472;
- const outerH=landscape?472:1006;
+ const phoneW=490,phoneH=phoneW*2870/1357;
+ const outerW=landscape?phoneH:phoneW;
+ const outerH=landscape?phoneW:phoneH;
  scale=sideways?Math.min(W/h,H/w):desktop
    ?Math.min(Math.max(1,W-24)/outerW,Math.max(1,H-24)/outerH)
    :Math.min(W/w,H/h);
@@ -1169,7 +1170,7 @@ async function beginAr(){
   // sideways. This is intentionally different from its upright portrait fit:
   // the blister must finish growing during the flight, and the desktop
   // screen-turn must interpolate the two real viewport-relative scales.
-  const landscapeArScale=mobile?Math.min(view.clientWidth/926,view.clientHeight/428):Math.min(Math.max(1,view.clientWidth-24)/1006,Math.max(1,view.clientHeight-24)/472);
+  const landscapeArScale=mobile?Math.min(view.clientWidth/926,view.clientHeight/428):Math.min(Math.max(1,view.clientWidth-24)/(490*2870/1357),Math.max(1,view.clientHeight-24)/490);
   const sidewaysPortraitTransform='translate(-50%,-50%) rotate(-90deg) scale('+landscapeArScale+')';
   if(!mobile){
     stage.style.transform=sidewaysPortraitTransform;
