@@ -2069,3 +2069,7 @@ canvas.figure{object-fit:contain!important}
 ) :is(.ar-copy,.ar-stigma-heading,.ar-stigma-typed,.ar-whisper-main,.ar-whisper-echo){
   text-shadow:0 0 3px rgba(255,255,255,.42),0 0 8px rgba(255,255,255,.23);
 }
+
+/* Suppress native touch flash without removing keyboard focus indicators. */
+html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
+@media (hover:none) and (pointer:coarse){#stage :focus:not(:focus-visible){outline:none;}}
