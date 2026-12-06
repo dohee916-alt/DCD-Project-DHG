@@ -171,6 +171,17 @@ function fit(){
  stage.style.clipPath='none';
  stage.style.transform='translate(-50%,-50%) rotate('+(sideways?-90:0)+'deg) scale('+scale+')';
  stage.style.transformOrigin='center';
+ // Keep the authored stage scale; expose the extra physical viewport in
+ // native design units instead of scaling or moving interactive objects.
+ const mobile=phoneDevice();
+ const extraX=mobile?Math.max(0,((sideways?H:W)/scale-w)/2):0;
+ const extraY=mobile?Math.max(0,((sideways?W:H)/scale-h)/2):0;
+ stage.style.setProperty('--bleed-x',extraX+'px');
+ stage.style.setProperty('--bleed-y',extraY+'px');
+ stage.style.setProperty('--bleed-rot-x',(extraY/1.0595)+'px');
+ stage.style.setProperty('--bleed-rot-y',(extraX/1.0595)+'px');
+ stage.classList.toggle('mobile-bleed',mobile);
+
  stage.dataset.orientation=sideways?'rotated':'normal';
  offset={x:W/2,y:H/2};
 }
@@ -1268,7 +1279,7 @@ function openArPack(){
   morphArBlister();
 }
 function render(){
- fit();stage.className='stage page-'+s.page+' phase-'+s.phase;
+ fit();stage.className='stage page-'+s.page+' phase-'+s.phase+(phoneDevice()?' mobile-bleed':'');
  stage.dataset.mobileLandscape=String(mobilePortraitLandscape());
  let h='';if(s.page==='reel0')h=reelStackMarkup();
   else if(s.page==='00'||s.page==='01')h=introMarkup(s.page);else if(s.page==='02')h=resultMarkup();else if(s.page==='03'){
