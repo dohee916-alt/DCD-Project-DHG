@@ -72,13 +72,16 @@ function beginRuptureGif(gif){
     }));
   };
   gif.onload=loaded;
+  let retried=false;
   gif.onerror=()=>{
-    console.warn('[DCD] Rupture motion failed; keeping the intact fallback instead of skipping to a broken frame.');
-    gif.classList.add('opening-blister-awaiting');
-    ruptureWarmPromise=null;ruptureBuffer=null;
+    if(started||!gif.isConnected||s.page!=='01'||s.phase!=='rupture')return;
+    if(!retried){retried=true;ruptureWarmPromise=null;ruptureBuffer=null;gif.src=A.blisterOneShot;return;}
+    console.warn('[DCD] Rupture motion failed twice; restoring interactive guide.');
+    setPage('01','guide');
   };
   gif.src=source;
   if(gif.complete&&gif.naturalWidth)loaded();
+  later(()=>{if(!started&&gif.isConnected&&s.page==='01'&&s.phase==='rupture'){console.warn('[DCD] Rupture image load timeout');setPage('01','guide');}},8000);
 }
 // Warm the rupture after the first screen has had a chance to render.
 let arCameraStream=null,arDropFrame=0,arDropFinished=false,arCameraReady=false,arCameraError='';
@@ -236,8 +239,8 @@ function desktopRopeAt(p,e){
     if(e.clientX>=r.left-pad&&e.clientX<=r.right+pad&&e.clientY>=r.top-pad&&e.clientY<=r.bottom+pad)return name;
   }
   // The two outward hand paths also remain usable between guide loops.
-  if(p.x>=0&&p.x<=178&&p.y>=260&&p.y<=580)return 'upper';
-  if(p.x>=230&&p.x<=428&&p.y>=530&&p.y<=830)return 'lower';
+  if(p.x>=0&&p.x<=214&&p.y>=180&&p.y<=720)return 'upper';
+  if(p.x>214&&p.x<=428&&p.y>=300&&p.y<=850)return 'lower';
   return ropeAt(p);
 }
 function pullDistance(g,p){
@@ -1383,7 +1386,8 @@ if(packHand){
  if(animated){
    if(s.page==='01'&&s.phase==='rupture'){
      // Keep the first frame on screen until the prefetched GIF is decoded.
-     preloadRuptureGif().then(()=>beginRuptureGif(animated));
+     // Prefetch is opportunistic; a slow network must not block a valid pull.
+     Promise.race([preloadRuptureGif(),new Promise(resolve=>setTimeout(resolve,300))]).then(()=>beginRuptureGif(animated));
    }else{
      const ready=()=>{if(animated.isConnected)
        animated.classList.remove('opening-blister-awaiting');};
@@ -1861,6 +1865,7 @@ stage.addEventListener('pointerdown',e=>{let p=localPoint(e);if(s.page==='01'&&s
   e.preventDefault();
   // One active finger per poster side; do not replace a finger mid-drag.
   if(isTouch&&[...gesture.values()].some(g=>g.type==='touch'&&g.rope===rope))return;
+  if(!isTouch)gesture.clear();
   gesture.set(e.pointerId,{rope,start:p,type:isTouch?'touch':(e.pointerType||'mouse'),pulled:false});
   try{stage.setPointerCapture(e.pointerId);}catch(error){console.warn('[DCD] Pointer capture:',error);}
   return;
@@ -1870,7 +1875,7 @@ stage.addEventListener('pointermove',e=>{
   let p=localPoint(e);
   if(gesture.has(e.pointerId)){
     let g=gesture.get(e.pointerId);
-    g.pulled=pullDistance(g,p)>=(g.type==='touch'?25:14);
+    g.pulled=g.pulled||pullDistance(g,p)>=(g.type==='touch'?25:10);
     const active=[...gesture.values()];
     const bothTouch=active.some(v=>v.type==='touch'&&v.rope==='left'&&v.pulled)
       &&active.some(v=>v.type==='touch'&&v.rope==='right'&&v.pulled);
@@ -1888,6 +1893,8 @@ stage.addEventListener('pointermove',e=>{
   drag.last=p;
 });
 stage.addEventListener('pointerup',e=>{
+  const grip=gesture.get(e.pointerId);
+  if(grip&&grip.type!=='touch'&&s.page==='01'&&s.phase==='guide'&&pullDistance(grip,localPoint(e))>=10){completeIntroPull();return;}
   gesture.delete(e.pointerId);
   if(!drag||drag.pointerId!==e.pointerId)return;
   const p=localPoint(e),d=drag;
