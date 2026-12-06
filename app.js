@@ -169,7 +169,8 @@ function fit(){
  const ar=['ar','arOpen','arFace'].includes(s.page);
  const sideways=ar&&phoneDevice()&&W>H;
  v.classList.toggle('workbench-viewport',w>h);
- scale=sideways?Math.min(W/h,H/w):Math.min(W/w,H/h);
+ const framePad=phoneDevice()?0:18;
+ scale=sideways?Math.min(W/h,H/w):Math.min(Math.max(1,W-framePad*2)/w,Math.max(1,H-framePad*2)/h);
  stage.style.width=w+'px';stage.style.height=h+'px';
  stage.style.clipPath='none';
  stage.style.transform='translate(-50%,-50%) rotate('+(sideways?-90:0)+'deg) scale('+scale+')';
@@ -191,6 +192,10 @@ function fit(){
  stage.style.setProperty('--ticker-rot-top',tickerTop+'px');
  stage.style.setProperty('--ticker-rot-height',tickerHeight+'px');
  stage.dataset.mobileBleed=String(mobile);
+ // Desktop device chrome follows the existing stage, including rotation.
+ // Reserve exterior bezel space without changing the native artboard.
+ stage.dataset.desktopMockup=String(!mobile);
+
 
  stage.dataset.orientation=sideways?'rotated':'normal';
  offset={x:W/2,y:H/2};
