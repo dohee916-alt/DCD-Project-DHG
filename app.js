@@ -174,8 +174,8 @@ function fit(){
  // LinkX: 45px screen radius and 120x30 pill at a 390px reference width.
  // The authored rectangle sits completely inside the curved display.
  const instagram=['reel0','00'].includes(s.page);
- const outerW=w+(instagram?24:landscape?80:44);
- const outerH=h+(instagram?24:landscape?44:80);
+ const outerW=landscape?1006:472;
+ const outerH=landscape?472:1006;
  scale=sideways?Math.min(W/h,H/w):desktop
    ?Math.min(Math.max(1,W-24)/outerW,Math.max(1,H-24)/outerH)
    :Math.min(W/w,H/h);
@@ -208,6 +208,7 @@ function fit(){
    let chrome=v.querySelector('#desktop-phone-chrome');
    if(!chrome){chrome=document.createElement('div');chrome.id='desktop-phone-chrome';chrome.setAttribute('aria-hidden','true');v.insertBefore(chrome,stage);}
    chrome.style.width=w+'px';chrome.style.height=h+'px';
+   chrome.style.setProperty('--phone-w',outerW+'px');chrome.style.setProperty('--phone-h',outerH+'px');
    chrome.style.transform=stage.style.transform;
    chrome.dataset.landscape=String(landscape);
    chrome.dataset.instagram=String(['reel0','00'].includes(s.page));
