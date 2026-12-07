@@ -9,7 +9,7 @@
       const im=new Image();
       im.onload=async()=>{try{if(im.decode)await im.decode();resolve(im);}catch(e){reject(e);}};
       im.onerror=reject;
-      im.src='assets/motion/blister-v8-stiff-clock/'+String(i).padStart(2,'0')+'.webp';
+      im.src='assets/motion/blister-v10-final-clock/'+String(i).padStart(2,'0')+'.webp';
     }))).catch(e=>{loading=null;throw e;});
     return loading;
   }
