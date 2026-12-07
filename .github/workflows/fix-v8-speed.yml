@@ -1,0 +1,76 @@
+name: Fix V8 motion speed
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/fix-v8-speed.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip -q install Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json,re
+          m=Path('assets/motion')
+          meta=m/'motion-metadata.json'
+          data=json.loads(meta.read_text())
+          def scale(ds,total):
+              edges=[0]
+              for i in range(len(ds)):
+                  edges.append(round(sum(ds[:i+1])*total/sum(ds)))
+              return [b-a for a,b in zip(edges,edges[1:])]
+          ld=scale(data['blister_v8_pingpong']['delays_ms'][:21],800)+scale(data['blister_v8_pingpong']['delays_ms'][21:],900)
+          bd=[90,80,70,60,50,40,30,65,45,30,20,15,65]
+          assert sum(ld)==1700 and sum(bd[:7])==420
+          def read(p):
+              with Image.open(p) as im:
+                  frames=[]; ds=[]
+                  for i in range(im.n_frames):
+                      im.seek(i); im.load()
+                      frames.append(im.convert('RGB')); ds.append(im.info['duration'])
+                  return frames,ds,im.info['loop']
+          def retime(p,ds,loop,reencode):
+              frames,old,rep=read(p)
+              assert len(frames)==len(ds) and rep==loop and frames[0].size==(864,1728)
+              if reencode:
+                  frames[0].save(p,save_all=True,append_images=frames[1:],duration=ds,loop=loop,quality=97,method=4,lossless=False)
+              else:
+                  b=bytearray(p.read_bytes()); pos=12; offsets=[]
+                  while pos+8<=len(b):
+                      n=int.from_bytes(b[pos+4:pos+8],'little')
+                      if b[pos:pos+4]==b'ANMF': offsets.append(pos+20)
+                      pos+=8+n+(n&1)
+                  assert len(offsets)==len(ds)
+                  for off,d in zip(offsets,ds): b[off:off+3]=d.to_bytes(3,'little')
+                  p.write_bytes(b)
+              new,actual,rep=read(p)
+              assert actual==ds and rep==loop and len(new)==len(frames)
+              if not reencode: assert all(a.tobytes()==b.tobytes() for a,b in zip(new,frames))
+              return new
+          retime(m/'blister_v8_pingpong.webp',ld,0,False)
+          f=retime(m/'blister_v8_rupture.webp',bd,1,True)
+          f[0].save(m/'blister_v8_rupture_first.png')
+          f[-1].save(m/'blister_v8_rupture_last.png')
+          for key,ds in [('blister_v8_pingpong',ld),('blister_v8_rupture',bd)]:
+              data[key].update(duration_ms=sum(ds),delays_ms=ds)
+          data['blister_v8_rupture']['impact_ms']=420
+          meta.write_text(json.dumps(data))
+          c=Path('asset-config.js'); s=c.read_text()
+          s=re.sub(r'blisterPingpongMs: *\d+,[^\n]*','blisterPingpongMs: 1700, // Faster V8 squeeze and release',s)
+          s=re.sub(r'blisterOneShotMs: *\d+,[^\n]*',f'blisterOneShotMs: {sum(bd)}, // Accelerated rupture',s)
+          s=re.sub(r'blisterRuptureImpactMs: *\d+,[^\n]*','blisterRuptureImpactMs: 420, // Synced to frame 7',s)
+          c.write_text(s.replace('v8-webp-20261207','v8-fast-20261207'))
+          h=Path('index.html'); h.write_text(h.read_text().replace('v8-webp-20261207','v8-fast-20261207'))
+          print('Verified loop',ld,sum(ld),'rupture',bd,sum(bd))
+          PY
+          node --check asset-config.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/motion asset-config.js index.html
+          git commit -m 'Speed up V8 loop and rupture and optimize rupture decoding'
+          git push origin HEAD:main
