@@ -2420,7 +2420,7 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 #stage .opening-title-stack .opening-title-figma{backface-visibility:hidden;-webkit-backface-visibility:hidden;}
 
 /* Blister-only soft vignette, consistently applied across opening, guide, rupture and result. UI remains above. */
-#stage .opening-blister-vignette{position:absolute;left:0;top:0;width:428px;height:926px;z-index:3;pointer-events:none;background:radial-gradient(ellipse 181px 366px at 212.85px 454.6px,transparent 0%,transparent 100%,rgba(151,45,0,.16) 108%,rgba(151,45,0,.34) 120%,rgba(151,45,0,.49) 138%,rgba(151,45,0,.55) 160%);}
+#stage .opening-blister-vignette{position:absolute;left:0;top:0;width:428px;height:926px;z-index:3;pointer-events:none;background:radial-gradient(ellipse 210px 415px at 212.85px 454.6px,transparent 100%,rgba(72,23,8,.035) 108%,rgba(72,23,8,.09) 125%,rgba(72,23,8,.14) 150%),radial-gradient(ellipse 181px 366px at 212.85px 454.6px,transparent 0%,transparent 100%,rgba(151,45,0,.16) 108%,rgba(151,45,0,.34) 120%,rgba(151,45,0,.49) 138%,rgba(151,45,0,.55) 160%);}
 
 /* WEB01/02 mobile background extension only; authored stage retains its original clipping and hit geometry. */
 #mobile-opening-bleed{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#cc794e;}
@@ -2437,7 +2437,7 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 }
 #stage[data-mobile-bleed="true"]:is(.page-01,.page-02) .opening-blister-vignette{
  left:-2px;top:-2px;width:432px;height:930px;
- background:radial-gradient(ellipse 181px 366px at 214.85px 456.6px,transparent 0%,transparent 100%,rgba(151,45,0,.16) 108%,rgba(151,45,0,.34) 120%,rgba(151,45,0,.49) 138%,rgba(151,45,0,.55) 160%);
+ background:radial-gradient(ellipse 210px 415px at 214.85px 456.6px,transparent 100%,rgba(72,23,8,.035) 108%,rgba(72,23,8,.09) 125%,rgba(72,23,8,.14) 150%),radial-gradient(ellipse 181px 366px at 214.85px 456.6px,transparent 0%,transparent 100%,rgba(151,45,0,.16) 108%,rgba(151,45,0,.34) 120%,rgba(151,45,0,.49) 138%,rgba(151,45,0,.55) 160%);
 }
 
 /* Keep prescription checkbox geometry square on Safari/iPadOS and other browsers. */
