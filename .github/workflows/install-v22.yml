@@ -1,0 +1,66 @@
+name: Activate V22 blister assets
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/install-v22.yml']
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip -q install Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json,re
+          m=Path('assets/motion')
+          def read(name):
+              with Image.open(m/name) as im:
+                  frames=[]; ds=[]; loop=im.info.get('loop')
+                  for i in range(im.n_frames):
+                      im.seek(i); im.load()
+                      frames.append(im.convert('RGB')); ds.append(im.info['duration'])
+                  return frames,ds,loop
+          f,ld,lr=read('blister_v22_pingpong.webp')
+          b,bd,br=read('blister_v22_rupture.webp')
+          assert len(f)==37 and f[0].size==(540,1080) and sum(ld)==1799 and lr==0,(len(f),ld,lr)
+          assert len(b)==13 and b[0].size==(864,1728) and sum(bd)==700 and br==1,(len(b),bd,br)
+          assert sum(bd[:7])==430,bd
+          dest=m/'blister-v22-clock'; dest.mkdir(exist_ok=True)
+          for i,frame in enumerate(f[:19]):
+              frame.save(dest/f'{i:02d}.webp',lossless=True,method=4)
+          f[0].save(m/'blister_v22_pingpong_first.png')
+          b[0].save(m/'blister_v22_rupture_first.png')
+          b[-1].save(m/'blister_v22_rupture_last.png')
+          c=Path('asset-config.js'); s=c.read_text()
+          mapping={'blisterPingpong':'blister_v22_pingpong.webp','blisterPingpongFirst':'blister_v22_pingpong_first.png','blisterOneShot':'blister_v22_rupture.webp','blisterOneShotFirst':'blister_v22_rupture_first.png','blisterOneShotLast':'blister_v22_rupture_last.png','openingLastFrame':'blister_v22_rupture_last.png'}
+          for key,name in mapping.items():
+              s,n=re.subn(r'('+key+r': ")[^"]+(")',lambda a:a[1]+'assets/motion/'+name+'?v=v22'+a[2],s); assert n==1,key
+          c.write_text(s)
+          clock=Path('opening-clock.js'); s=clock.read_text()
+          order=list(range(19))+list(range(17,-1,-1))
+          assert len(order)==len(ld)==37
+          s,n=re.subn(r'order=\[[^\]]+\]','order='+json.dumps(order),s); assert n==1
+          s,n=re.subn(r'durations=\[[^\]]+\]','durations='+json.dumps(ld),s); assert n==1
+          s,n=re.subn(r'length:20','length:19',s); assert n==1
+          s,n=re.subn(r'assets/motion/blister-v21-clock/','assets/motion/blister-v22-clock/',s); assert n==1
+          clock.write_text(s)
+          h=Path('index.html'); s=h.read_text()
+          for name in ['asset-config.js','opening-clock.js']:
+              s,n=re.subn(re.escape(name)+r'\?v=[^"]+',name+'?v=v22',s); assert n==1,name
+          h.write_text(s)
+          meta=m/'motion-metadata.json'; d=json.loads(meta.read_text())
+          d['blister_v22_pingpong']={'frames':37,'duration_ms':1799,'size':[540,1080],'loop':lr,'delays_ms':ld}
+          d['blister_v22_rupture']={'frames':13,'duration_ms':700,'size':[864,1728],'loop':br,'impact_ms':430,'delays_ms':bd}
+          meta.write_text(json.dumps(d))
+          PY
+          node --check opening-clock.js
+          node --check asset-config.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/motion asset-config.js opening-clock.js index.html
+          git commit -m 'Activate V22 subtle dome deformation motion'
+          git push origin HEAD:main
