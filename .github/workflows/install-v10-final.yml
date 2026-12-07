@@ -1,0 +1,67 @@
+name: Activate V10 final blister
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/install-v10-final.yml']
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip -q install Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import hashlib,json,re
+          m=Path('assets/motion')
+          stem='blister_v10_final'
+          def read(p,expected):
+              raw=p.read_bytes()
+              assert hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest()==expected
+              with Image.open(p) as im:
+                  frames=[]; ds=[]; repeat=im.info.get('loop')
+                  for i in range(im.n_frames):
+                      im.seek(i); im.load()
+                      frames.append(im.convert('RGB')); ds.append(im.info['duration'])
+                  return frames,ds,repeat
+          f,ld,lr=read(m/(stem+'_pingpong.webp'),'d15b0c99079676c291236dcf429660b5302e7446')
+          b,bd,br=read(m/(stem+'_rupture.webp'),'719ad621ef8b97fbe46928dcd922105d86f77c2a')
+          assert len(f)==38 and f[0].size==(540,1080) and sum(ld)==1869 and lr==0,(len(f),ld,lr)
+          assert len(b)==13 and b[0].size==(864,1728) and sum(bd)==660 and br==1,(len(b),bd,br)
+          assert sum(bd[:7])==420,bd
+          dest=m/'blister-v10-final-clock'; dest.mkdir(exist_ok=True)
+          for i,frame in enumerate(f[:20]):
+              frame.save(dest/f'{i:02d}.webp',lossless=True,method=4)
+          f[0].save(m/(stem+'_pingpong_first.png'))
+          b[0].save(m/(stem+'_rupture_first.png'))
+          b[-1].save(m/(stem+'_rupture_last.png'))
+          c=Path('asset-config.js'); s=c.read_text()
+          mapping={'blisterPingpong':stem+'_pingpong.webp','blisterPingpongFirst':stem+'_pingpong_first.png','blisterOneShot':stem+'_rupture.webp','blisterOneShotFirst':stem+'_rupture_first.png','blisterOneShotLast':stem+'_rupture_last.png','openingLastFrame':stem+'_rupture_last.png'}
+          for key,name in mapping.items():
+              s,n=re.subn(r'('+key+r': ")[^"]+(")',lambda a:a[1]+'assets/motion/'+name+'?v=v10-final'+a[2],s); assert n==1,key
+          c.write_text(s)
+          clock=Path('opening-clock.js'); s=clock.read_text()
+          s,n=re.subn(r'assets/motion/blister-v8-stiff-clock/', 'assets/motion/blister-v10-final-clock/',s); assert n==1
+          s,n=re.subn(r'durations=\[[^\]]+\]', 'durations='+json.dumps(ld),s); assert n==1
+          clock.write_text(s)
+          h=Path('index.html'); s=h.read_text()
+          s,n=re.subn(r'assets/motion/blister_v8_stiff250_grid60_pingpong_first\.png\?v=[^"]+','assets/motion/'+stem+'_pingpong_first.png?v=v10-final',s); assert n==1
+          for name in ['asset-config.js','opening-clock.js']:
+              s,n=re.subn(re.escape(name)+r'\?v=[^"]+',name+'?v=v10-final',s); assert n==1,name
+          h.write_text(s)
+          meta=m/'motion-metadata.json'; d=json.loads(meta.read_text())
+          d[stem+'_pingpong']={'frames':len(f),'duration_ms':sum(ld),'size':[540,1080],'loop':0,'delays_ms':ld}
+          d[stem+'_rupture']={'frames':len(b),'duration_ms':sum(bd),'size':[864,1728],'loop':1,'impact_ms':420,'delays_ms':bd}
+          meta.write_text(json.dumps(d))
+          print('Verified V10 frames and timing:',ld,bd)
+          PY
+          node --check opening-clock.js
+          node --check asset-config.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/motion asset-config.js opening-clock.js index.html
+          git commit -m 'Activate V10 final blister motion and matching stills'
+          git push origin HEAD:main
