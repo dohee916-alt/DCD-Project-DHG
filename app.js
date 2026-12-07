@@ -159,6 +159,47 @@ function syringeMarkup(cls=''){
 }
 function setPage(p,phase='ready'){if(p==='14'&&!['14','14done'].includes(s.page)){signatureInk=null;s.signed=false;delete s.receiptSignature;try{sessionStorage.removeItem(key+'-signature');}catch{}}if((s.page==='12'||s.page==='13')&&p!==s.page)window.DCD_SCENE_AUDIO?.stop?.('prescription-typing',.06);if(['15','16'].includes(s.page)&&!['15','16'].includes(p)&&!['yes','opening'].includes(window.DCD_CONSENT_AUDIO?.status?.()))window.DCD_CONSENT_AUDIO?.no?.();window.DCD_CAMPAIGN_AUDIO?.setScene(p);if(p!=='arOpen')cancelAnimationFrame(arMorphFrame);clearTimers();if(!['ar','arOpen','arFace'].includes(p)){cancelAnimationFrame(arDropFrame);if(!(s.page==='15'&&p==='16'))stopArCamera();}s.page=p;s.phase=p==='12'&&phase==='ready'?'typing':phase;save();render();if(p==='12'&&s.phase==='typing')later(()=>{if(s.page==='12'&&s.phase==='typing'){window.DCD_SCENE_AUDIO?.stop?.('prescription-typing',.08);s.phase='ready';stage.classList.replace('phase-typing','phase-ready');}},4200);}
 function dimensions(){return mobilePortraitLandscape()||['reel0','00','01','02','03','ar','arOpen','arFace'].includes(s.page)?[428,926]:[874,428];}
+// Mobile WEB01/02 only: paint outside the authored stage, not inside it.
+const openingBleedImages=new Map();
+function updateOpeningBleed(view,W,H){
+ const active=phoneDevice()&&['01','02'].includes(s.page)&&W>0&&H>0;
+ let layer=view.querySelector('#mobile-opening-bleed');
+ if(!active||(!Number(stage.style.getPropertyValue('--bleed-x').replace('px',''))&&!Number(stage.style.getPropertyValue('--bleed-y').replace('px','')))){
+   layer?.remove();return;
+ }
+ if(!layer){
+   layer=document.createElement('div');layer.id='mobile-opening-bleed';layer.setAttribute('aria-hidden','true');
+   layer.innerHTML='<canvas></canvas><div class="mobile-opening-bleed-shade"></div>';
+   view.insertBefore(layer,stage);
+ }
+ const src=s.page==='02'?A.blisterOneShotLast:A.blisterOneShotFirst;
+ const current=layer;layer.dataset.source=src;
+ const sc=scale, ox=(W-428*sc)/2,oy=(H-926*sc)/2;
+ const shade=layer.querySelector('.mobile-opening-bleed-shade');
+ shade.style.background='radial-gradient(ellipse '+(181*sc)+'px '+(366*sc)+'px at '+(ox+212.85*sc)+'px '+(oy+454.6*sc)+'px,transparent 0%,transparent 100%,rgba(151,45,0,.16) 108%,rgba(151,45,0,.34) 120%,rgba(151,45,0,.49) 138%,rgba(151,45,0,.55) 160%)';
+ const draw=(im)=>{
+   if(!current.isConnected||current.dataset.source!==src||scale!==sc||view.clientWidth!==W||view.clientHeight!==H)return;
+   const canvas=current.querySelector('canvas'),dpr=Math.min(2,window.devicePixelRatio||1);
+   canvas.width=Math.ceil(W*dpr);canvas.height=Math.ceil(H*dpr);
+   const ctx=canvas.getContext('2d',{alpha:false});ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+   const x=ox-27.2952*sc,y=oy-15.2952*sc,w=480.2952*sc,h=960.5904*sc;
+   const iw=im.naturalWidth,ih=im.naturalHeight;
+   // Extend only the outermost source pixels; never resize or duplicate the dome.
+   ctx.fillStyle='#cc794e';ctx.fillRect(0,0,W,H);
+   if(y>0)ctx.drawImage(im,0,0,iw,1,x,0,w,y+.5);
+   if(y+h<H)ctx.drawImage(im,0,ih-1,iw,1,x,y+h-.5,w,H-y-h+.5);
+   if(x>0)ctx.drawImage(im,0,0,1,ih,0,y,x+.5,h);
+   if(x+w<W)ctx.drawImage(im,iw-1,0,1,ih,x+w-.5,y,W-x-w+.5,h);
+   if(x>0&&y>0)ctx.drawImage(im,0,0,1,1,0,0,x+.5,y+.5);
+   if(x+w<W&&y>0)ctx.drawImage(im,iw-1,0,1,1,x+w-.5,0,W-x-w+.5,y+.5);
+   if(x>0&&y+h<H)ctx.drawImage(im,0,ih-1,1,1,0,y+h-.5,x+.5,H-y-h+.5);
+   if(x+w<W&&y+h<H)ctx.drawImage(im,iw-1,ih-1,1,1,x+w-.5,y+h-.5,W-x-w+.5,H-y-h+.5);
+   ctx.drawImage(im,x,y,w,h);
+ };
+ let im=openingBleedImages.get(src);
+ if(!im){im=new Image();openingBleedImages.set(src,im);im.src=src;}
+ if(im.complete&&im.naturalWidth)draw(im);else im.addEventListener('load',()=>draw(im),{once:true});
+}
 function fit(){
  const [w,h]=dimensions(),v=document.querySelector('#viewport');
  const W=v.clientWidth,H=v.clientHeight;
@@ -208,6 +249,7 @@ function fit(){
  stage.style.setProperty('--ticker-rot-top',tickerTop+'px');
  stage.style.setProperty('--ticker-rot-height',tickerHeight+'px');
  stage.dataset.mobileBleed=String(mobile);
+ updateOpeningBleed(v,W,H);
  // Desktop device chrome follows the existing stage, including rotation.
  // Reserve exterior bezel space without changing the native artboard.
  stage.dataset.desktopMockup=String(!mobile);

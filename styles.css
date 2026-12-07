@@ -2421,3 +2421,7 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 
 /* Blister-only soft vignette, consistently applied across opening, guide, rupture and result. UI remains above. */
 #stage .opening-blister-vignette{position:absolute;left:0;top:0;width:428px;height:926px;z-index:3;pointer-events:none;background:radial-gradient(ellipse 181px 366px at 212.85px 454.6px,transparent 0%,transparent 100%,rgba(151,45,0,.16) 108%,rgba(151,45,0,.34) 120%,rgba(151,45,0,.49) 138%,rgba(151,45,0,.55) 160%);}
+
+/* WEB01/02 mobile background extension only; authored stage retains its original clipping and hit geometry. */
+#mobile-opening-bleed{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#cc794e;}
+#mobile-opening-bleed>canvas,#mobile-opening-bleed>.mobile-opening-bleed-shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
