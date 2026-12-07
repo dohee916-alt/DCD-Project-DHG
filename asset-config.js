@@ -6,8 +6,8 @@ window.DCD_ASSETS = Object.freeze({
   posterResult: "assets/figma-current/hd/posterResult-updated.png",
   openingBreakVideo: null, // Set when the approved rupture motion file exists.
   openingLastFrame: "assets/motion/blister_v8_rupture_last.png?v=v8-fast-20261207",
-  blisterPingpong: "assets/motion/blister_v8_pingpong.webp?v=v8-fast-20261207",
-  blisterPingpongFirst: "assets/motion/blister_v8_pingpong_first.png?v=v8-fast-20261207",
+  blisterPingpong: "assets/motion/blister_v8_pingpong_smooth.webp?v=v8-original-cadence",
+  blisterPingpongFirst: "assets/motion/blister_v8_pingpong_smooth_first.png?v=v8-original-cadence",
   blisterOneShot: "assets/motion/blister_v8_rupture.webp?v=v8-fast-20261207",
   blisterOneShotFirst: "assets/motion/blister_v8_rupture_first.png?v=v8-fast-20261207",
   blisterOneShotLast: "assets/motion/blister_v8_rupture_last.png?v=v8-fast-20261207",
@@ -43,7 +43,7 @@ window.DCD_ASSETS = Object.freeze({
 });
 window.DCD_MOTION = Object.freeze({
   introMs: 1550,
-  blisterPingpongMs: 1700, // Faster V8 squeeze and release
+  blisterPingpongMs: 2500, // Exact November 24 squeeze and release cadence
   blisterOneShotMs: 660, // Accelerated rupture
   blisterRuptureImpactMs: 420, // Synced to frame 7
   rotateGuideMs: 3000,
