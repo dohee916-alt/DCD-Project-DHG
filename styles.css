@@ -2445,3 +2445,23 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 
 /* No light backing during first-visit opening image decode. */
 #stage:is(.page-01,.page-02){background-color:#cc794e;}
+
+/* Original Figma pill: rect (17,8,216,74), radius 37, on 250x100 export.
+   Separate the glass from the SVG label to avoid Safari foreignObject/filter rendering. */
+#stage .opening-sound-gate::before{
+ content:"";position:absolute;left:106px;top:405px;width:216px;height:74px;box-sizing:border-box;
+ border-radius:37px;background:linear-gradient(161.78deg,#ffe1dc 0%,rgba(255,131,85,.7) 53.8462%,#ffe0dc 100%);
+ -webkit-backdrop-filter:blur(4.5px);backdrop-filter:blur(4.5px);
+ box-shadow:0 8.89677px 8.89678px rgba(255,106,106,.13),0 2px 5px rgba(210,78,78,.12);
+ pointer-events:none;
+}
+#stage .opening-sound-gate::after{
+ content:"";position:absolute;left:106px;top:405px;width:216px;height:74px;box-sizing:border-box;
+ border-radius:37px;padding:2px;background:linear-gradient(0deg,#fff 0%,#ff976a 52.2614%,#fff 100%);
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
+ mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+ opacity:.95;pointer-events:none;
+}
+#stage.page-reel0 .reel-screen-zero .opening-sound-gate::before,
+#stage.page-reel0 .reel-screen-zero .opening-sound-gate::after{left:17px;top:3px}
+#stage .opening-sound-gate .opening-sound-figma-asset{z-index:1}
