@@ -195,6 +195,8 @@ function updateOpeningBleed(view,W,H){
    if(x>0&&y+h<H)ctx.drawImage(im,0,ih-1,1,1,0,y+h-.5,x+.5,H-y-h+.5);
    if(x+w<W&&y+h<H)ctx.drawImage(im,iw-1,ih-1,1,1,x+w-.5,y+h-.5,W-x-w+.5,H-y-h+.5);
    ctx.drawImage(im,x,y,w,h);
+   // Paint a continuous underlay beneath the stage's fractional-pixel edges.
+   // Use the same source geometry and shade as the authored composition.
  };
  let im=openingBleedImages.get(src);
  if(!im){im=new Image();openingBleedImages.set(src,im);im.src=src;}
