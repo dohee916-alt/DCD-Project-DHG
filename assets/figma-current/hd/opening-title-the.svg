@@ -1,0 +1,38 @@
+<svg width="131" height="67" viewBox="0 0 131 67" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<foreignObject x="-0.103271" y="-6.45801" width="130.767" height="72.5216"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(4.5px);clip-path:url(#bgblur_0_1449_249_clip_path);height:100%;width:100%"></div></foreignObject><g opacity="0.2" filter="url(#filter0_dd_1449_249)" data-figma-bg-blur-radius="9">
+<use xlink:href="#stroke0_1449_249" fill="url(#paint0_linear_1449_249)" fill-opacity="0.8"/>
+<mask id="stroke1_1449_249" maskUnits="userSpaceOnUse" x="8.17163" y="2.27002" width="114" height="46" fill="black">
+<rect fill="white" x="8.17163" y="2.27002" width="114" height="46"/>
+<use xlink:href="#stroke0_1449_249"/>
+</mask>
+<path d="M22.3526 46.27L22.3526 12.478L10.8966 12.478V4.54202L43.2806 4.54202V12.478L31.8246 12.478L31.8246 46.27L22.3526 46.27ZM49.7871 46.27V4.54202L59.1951 4.54202V20.606L73.5951 20.606V4.54202L83.0671 4.54202V46.27L73.5951 46.27V28.862H59.1951V46.27H49.7871ZM92.9121 46.27V4.54202L119.024 4.54202V12.478L102.32 12.478V20.862L116.528 20.862V28.734H102.32V38.334L119.664 38.334V46.27L92.9121 46.27Z" stroke-width="4" stroke="url(#paint1_linear_1449_249)" stroke-opacity="0.95" mask="url(#stroke1_1449_249)"/>
+</g>
+<defs>
+<filter id="filter0_dd_1449_249" x="-0.103271" y="-6.45801" width="130.767" height="72.5216" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="2.54194"/>
+<feGaussianBlur stdDeviation="2.54194"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.415686 0 0 0 0 0.415686 0 0 0 0.15 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1449_249"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="8.89677"/>
+<feGaussianBlur stdDeviation="4.44839"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.415686 0 0 0 0 0.415686 0 0 0 0.13 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_1449_249" result="effect2_dropShadow_1449_249"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_1449_249" result="shape"/>
+</filter>
+<clipPath id="bgblur_0_1449_249_clip_path" transform="translate(0.103271 6.45801)"><path d="M22.3526 46.27L22.3526 12.478L10.8966 12.478V4.54202L43.2806 4.54202V12.478L31.8246 12.478L31.8246 46.27L22.3526 46.27ZM49.7871 46.27V4.54202L59.1951 4.54202V20.606L73.5951 20.606V4.54202L83.0671 4.54202V46.27L73.5951 46.27V28.862H59.1951V46.27H49.7871ZM92.9121 46.27V4.54202L119.024 4.54202V12.478L102.32 12.478V20.862L116.528 20.862V28.734H102.32V38.334L119.664 38.334V46.27L92.9121 46.27Z"/>
+</clipPath><linearGradient id="paint0_linear_1449_249" x1="180.8" y1="-4.93511" x2="-71.3035" y2="107.215" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFE1DC" style="stop-color:#FFE1DC;stop-color:color(display-p3 1.0000 0.8822 0.8614);stop-opacity:1;"/>
+<stop offset="0.538462" stop-color="#FFBC97" style="stop-color:#FFBC97;stop-color:color(display-p3 1.0000 0.7361 0.5940);stop-opacity:1;"/>
+<stop offset="1" stop-color="#FFE0DC" style="stop-color:#FFE0DC;stop-color:color(display-p3 1.0000 0.8788 0.8627);stop-opacity:1;"/>
+</linearGradient>
+<linearGradient id="paint1_linear_1449_249" x1="81.8576" y1="65.27" x2="81.8576" y2="-8.72998" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" style="stop-color:white;stop-opacity:1;"/>
+<stop offset="0.522614" stop-color="#FF976A" style="stop-color:#FF976A;stop-color:color(display-p3 1.0000 0.5917 0.4167);stop-opacity:1;"/>
+<stop offset="1" stop-color="white" style="stop-color:white;stop-opacity:1;"/>
+</linearGradient>
+<path id="stroke0_1449_249" d="M22.3526 46.27L22.3526 12.478L10.8966 12.478V4.54202L43.2806 4.54202V12.478L31.8246 12.478L31.8246 46.27L22.3526 46.27ZM49.7871 46.27V4.54202L59.1951 4.54202V20.606L73.5951 20.606V4.54202L83.0671 4.54202V46.27L73.5951 46.27V28.862H59.1951V46.27H49.7871ZM92.9121 46.27V4.54202L119.024 4.54202V12.478L102.32 12.478V20.862L116.528 20.862V28.734H102.32V38.334L119.664 38.334V46.27L92.9121 46.27Z"/>
+</defs>
+</svg>
