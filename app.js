@@ -162,7 +162,9 @@ function setPage(p,phase='ready'){if(p==='14'&&!['14','14done'].includes(s.page)
 function dimensions(){return mobilePortraitLandscape()||['reel0','00','01','02','03','ar','arOpen','arFace'].includes(s.page)?[428,926]:[874,428];}
 // Mobile WEB01/02 only: paint outside the authored stage, not inside it.
 const openingBleedImages=new Map();
-function updateOpeningBleed(view,W,H){
+function updateOpeningBleed(view,W,H,sideways=false){
+ const screenW=W,screenH=H;
+ if(sideways){W=screenH;H=screenW;}
  const active=phoneDevice()&&['01','02'].includes(s.page)&&W>0&&H>0;
  let layer=view.querySelector('#mobile-opening-bleed');
  if(!active||(!Number(stage.style.getPropertyValue('--bleed-x').replace('px',''))&&!Number(stage.style.getPropertyValue('--bleed-y').replace('px','')))){
@@ -175,11 +177,15 @@ function updateOpeningBleed(view,W,H){
  }
  const src=s.page==='02'?A.blisterOneShotLast:A.blisterOneShotFirst;
  const current=layer;layer.dataset.source=src;
+ layer.style.inset='auto';layer.style.left='50%';layer.style.top='50%';
+ layer.style.width=W+'px';layer.style.height=H+'px';
+ layer.style.transform='translate(-50%,-50%) rotate('+(sideways?-90:0)+'deg)';
+ layer.dataset.pose=sideways?'rotated':'normal';
  const sc=scale, ox=(W-428*sc)/2,oy=(H-926*sc)/2;
  const shade=layer.querySelector('.mobile-opening-bleed-shade');
  shade.style.background='radial-gradient(ellipse '+(181*sc)+'px '+(366*sc)+'px at '+(ox+212.85*sc)+'px '+(oy+454.6*sc)+'px,transparent 0%,transparent 100%,rgba(151,45,0,.16) 108%,rgba(151,45,0,.34) 120%,rgba(151,45,0,.49) 138%,rgba(151,45,0,.55) 160%)';
  const draw=(im)=>{
-   if(!current.isConnected||current.dataset.source!==src||scale!==sc||view.clientWidth!==W||view.clientHeight!==H)return;
+   if(!current.isConnected||current.dataset.source!==src||scale!==sc||view.clientWidth!==screenW||view.clientHeight!==screenH||current.dataset.pose!==(sideways?'rotated':'normal'))return;
    const canvas=current.querySelector('canvas'),dpr=Math.min(2,window.devicePixelRatio||1);
    canvas.width=Math.ceil(W*dpr);canvas.height=Math.ceil(H*dpr);
    const ctx=canvas.getContext('2d',{alpha:false});ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
@@ -211,8 +217,8 @@ function fit(){
  // when the user physically turns the phone upright, simply unrotate it.
  // This is a layout fit, NOT a simulated device-orientation animation.
  const ar=['ar','arOpen','arFace'].includes(s.page);
- const tabletPortrait=ar&&tabletDevice()&&W>H;
- const sideways=ar&&phoneDevice()&&!tabletPortrait&&W>H;
+ const tabletSideways=tabletDevice()&&W>H&&['reel0','00','01','02','03','ar','arOpen','arFace'].includes(s.page)&&s.page!=='03';
+ const sideways=tabletSideways||(ar&&phoneDevice()&&W>H);
  v.classList.toggle('workbench-viewport',w>h);
  const desktop=!phoneDevice();
  const reelMockup=!desktop&&['reel0','00'].includes(s.page);
@@ -228,10 +234,9 @@ function fit(){
  const safe=desktop&&!instagram?(landscape?Math.max(0,apertureW-w):42):0;
  const innerW=apertureW-(landscape?safe:0),innerH=apertureH-(landscape?0:safe);
  const contentFit=showMockup?Math.min(innerW/w,innerH/h):1;
- const phoneScale=Math.min(Math.max(1,W-24)/outerW,Math.max(1,H-24)/outerH);
- scale=sideways?Math.min(W/h,H/w):showMockup
-   ?phoneScale*contentFit
-   :Math.min(W/w,H/h);
+ const fitW=sideways?H:W,fitH=sideways?W:H;
+ const phoneScale=Math.min(Math.max(1,fitW-24)/outerW,Math.max(1,fitH-24)/outerH);
+ scale=showMockup?phoneScale*contentFit:Math.min(fitW/w,fitH/h);
  stage.style.width=w+'px';stage.style.height=h+'px';
  stage.style.clipPath='none';
  stage.style.transform='translate(-50%,-50%) rotate('+(sideways?-90:0)+'deg) scale('+scale+')';
@@ -241,7 +246,7 @@ function fit(){
  // Keep the authored stage scale; expose the extra physical viewport in
  // native design units instead of scaling or moving interactive objects.
  const mobile=phoneDevice();
- const extraX=mobile&&!tabletPortrait?Math.max(0,((sideways?H:W)/scale-w)/2):0;
+ const extraX=mobile?Math.max(0,((sideways?H:W)/scale-w)/2):0;
  const extraY=mobile?Math.max(0,((sideways?W:H)/scale-h)/2):0;
  stage.style.setProperty('--bleed-x',extraX+'px');
  stage.style.setProperty('--bleed-y',extraY+'px');
@@ -254,9 +259,9 @@ function fit(){
  const tickerHeight=(428+2*extraX)/1.0595;
  stage.style.setProperty('--ticker-rot-top',tickerTop+'px');
  stage.style.setProperty('--ticker-rot-height',tickerHeight+'px');
- stage.dataset.mobileBleed=String(mobile&&!tabletPortrait);
- stage.dataset.tabletArPortrait=String(tabletPortrait);
- updateOpeningBleed(v,W,H);
+ stage.dataset.mobileBleed=String(mobile);
+ stage.dataset.orientation=sideways?'rotated':'normal';
+ updateOpeningBleed(v,W,H,sideways);
  // Desktop device chrome follows the existing stage, including rotation.
  // Reserve exterior bezel space without changing the native artboard.
  stage.dataset.desktopMockup=String(showMockup);
@@ -274,7 +279,7 @@ function fit(){
    if(!chrome){chrome=document.createElement('div');chrome.id='desktop-phone-chrome';chrome.setAttribute('aria-hidden','true');v.insertBefore(chrome,stage);}
    chrome.style.width=outerW+'px';chrome.style.height=outerH+'px';
    chrome.style.setProperty('--phone-w',outerW+'px');chrome.style.setProperty('--phone-h',outerH+'px');
-   chrome.style.transform='translate(-50%,-50%) scale('+phoneScale+')';
+   chrome.style.transform='translate(-50%,-50%) rotate('+(sideways?-90:0)+'deg) scale('+phoneScale+')';
    chrome.dataset.landscape=String(landscape);
    chrome.dataset.instagram=String(['reel0','00','01','02'].includes(s.page));
  }else v.querySelector('#desktop-phone-chrome')?.remove();
@@ -289,7 +294,7 @@ function localPoint(e){
  let p;
  if(stage.dataset.orientation==='rotated'){
    const [w,h]=dimensions(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-   p={x:w/2+(e.clientY-cy)/scale+dx,y:h/2-(e.clientX-cx)/scale};
+   p={x:w/2-(e.clientY-cy)/scale+dx,y:h/2+(e.clientX-cx)/scale};
  }else p={x:(e.clientX-r.left)/scale+dx,y:(e.clientY-r.top)/scale};
  // Every mobile portrait WEB04–WEB16 page is still its REAL page,
  // displayed inside the same 90-degree visual wrapper. Invert that wrapper
@@ -1446,7 +1451,7 @@ async function beginAr(){
     view.classList.remove('dcd-ar-warm-bridge');
     arHandoffActive=false;
     if(mobile)fit();
-    if(mobile&&!tabletDevice()&&window.innerWidth>window.innerHeight){
+    if(mobile&&window.innerWidth>window.innerHeight){
       // AR remains portrait. A physical orientation change naturally refits.
       stage.classList.add('dcd-ar-await-portrait');
     }
