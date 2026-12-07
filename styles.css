@@ -2410,3 +2410,6 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 #stage.page-01.phase-guide .guide-copy,#stage.page-02 .poster-click-guide{animation:dcdOpeningPromptBlink 1s steps(1,end) infinite!important;animation-fill-mode:none!important;visibility:visible!important;z-index:9!important;}
 @keyframes dcdOpeningPromptBlink{0%,100%{opacity:1}50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#stage.page-01.phase-guide .guide-copy,#stage.page-02 .poster-click-guide{animation:none!important;opacity:1!important;}}
+
+/* New Figma title exports already contain their 20% layer opacity. */
+#stage .opening-title-figma{z-index:5;opacity:1;object-fit:contain;pointer-events:none;}

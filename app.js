@@ -328,7 +328,7 @@ function figmaGlassText(kind,x,y,w,h,base,glass){
     +img(glass,0,0,w,h,'poster-glass-original')
     +'<canvas class="lay poster-glass-canvas" data-figma-glass="'+kind+'" data-w="'+w+'" data-h="'+h+'" '+box(0,0,w,h)+' aria-hidden="true"></canvas></div>';
 }
-function posterWords(){const words=[['poster-the.svg',147.828,354.73,131,67],['poster-brand.svg',109.344,422.73,212,67],['poster-new.svg',143.188,492.73,147,67],['poster-glp.svg',123.235,561.962,181,68]];return words.map(([file,x,y,w,h])=>img('assets/figma-current/hd/'+file,x,y,w,h,'poster-word')).join('');}
+function posterWords(){const words=[['opening-title-the.svg',147.828,318.73,131,67],['opening-title-brand.svg',109.344,386.73,212,67],['opening-title-new.svg',143.188,456.73,147,67],['opening-title-glp.svg',123.235,525.962,181,68]];return words.map(([file,x,y,w,h])=>img('assets/figma-current/hd/'+file,x,y,w,h,'opening-title-figma')).join('');}
 // Figma 1443:100: frame (-53,-41,506,1012); image fill offset (5.08%,2.54%), scale 94.92%.
 // Apply the effective image geometry rather than stretching the raw GIF to the outer frame.
 function blisterMotionLayer(source,mode,still){
@@ -372,7 +372,7 @@ function openingEngraving(){
 }
 function introMarkup(p){
   if(p==='00')return blisterMotionLayer(A.blisterPingpong,'loop',A.blisterPingpongFirst)+
-    openingEngraving()+
+    openingEngraving()+posterWords()+
     '<img class="reel-frame-overlay reel1-figma-overlay reel-progress-art" src="assets/figma-current/hd/reel1-ui-scroll-no-status.png?v=complete-frame-20261117" alt="" aria-hidden="true">'+
     '<div class="reel-progress-track" aria-hidden="true"><div class="reel-progress-active"></div></div>'+
     reelChromeMarkup(1)+ 
@@ -390,7 +390,7 @@ function introMarkup(p){
     h+='<button class="full-hit" data-action="enter" aria-label="Visit website"></button>';
     if(!openingSoundEnabled)h+='<button type="button" class="opening-sound-gate" data-action="enableSound" aria-label="Enable sound on the opening advertisement"><img class="opening-sound-figma-asset" src="assets/figma-current/hd/web00-enable-sound-figma.svg" draggable="false" alt="ENABLE SOUND"></button>';
   }else if(s.phase==='guide'){
-    h+=text('PULL THE STRINGS APART',26,826,376,96,'doto guide-blink guide-copy');
+    h+=text('PULL THE STRINGS APART',26,828,376,96,'doto guide-blink guide-copy');
     // Figma 여기확인1: visible bounding boxes, with mirrored upper hand.
     h+=img(A.gestureHand,18,405,142,161,'gesture gesture-upper');
     h+=img(A.gestureHand,250,556,141,161,'gesture gesture-lower');
@@ -403,7 +403,7 @@ function resultMarkup(){
   return blisterMotionLayer(A.blisterOneShotLast,'last')+
     '<div class="poster-gradient poster-gradient-a"></div><div class="poster-gradient poster-gradient-b"></div><div class="poster-gradient poster-gradient-c"></div><div class="poster-gradient poster-gradient-d"></div>'+
     openingEngraving()+
-    text('CLICK THE PACK TO START',26,826,376,96,'doto guide-blink poster-click-guide')+
+    text('CLICK THE PACK TO START',26,828,376,96,'doto guide-blink poster-click-guide')+
     '<button class="full-hit" data-action="start" aria-label="Start"></button>';
 }
 function workbenchMarkup(showTutorial=true){let f=s.figures[s.active],h=img(A.workbenchBackground,52,0,874,428,'bg')+img(A.workbenchTray,308,39,237,355,'tray');let packInside=img(A.workbenchPack,0,0,337,224,'pack pack-image pack-clear-back workbench-native-export');for(let i=0;i<4;i++)if(s.figures[i].packed){let q=packSlots[i];packInside+=horizontalFigure(i,q[0]-packRect[0],q[1]-packRect[1],q[2],q[3],'packed-figure');}h+=group(...packRect,'pack-assembly workbench-pack',packInside);h+=img(A.purpleBottle,90,45,107,82,'bottle')+img(A.orangeBottle,88,141,110,85,'bottle');if(!s.used.purple&&s.loaded!=='purple')h+=text('GAIN<br>WEIGHT',197,79,100,44,'bottle-label bottle-label-purple');if(!s.used.orange&&s.loaded!=='orange')h+=text('LOOSE<br>WEIGHT',197,162,100,44,'bottle-label bottle-label-orange');
