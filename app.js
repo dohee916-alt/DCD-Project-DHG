@@ -213,6 +213,8 @@ function fit(){
  const sideways=ar&&phoneDevice()&&W>H;
  v.classList.toggle('workbench-viewport',w>h);
  const desktop=!phoneDevice();
+ const reelMockup=!desktop&&['reel0','00'].includes(s.page);
+ const showMockup=desktop||reelMockup;
  const landscape=w>h;
  // LinkX: 45px screen radius and 120x30 pill at a 390px reference width.
  // The authored rectangle sits completely inside the curved display.
@@ -223,9 +225,9 @@ function fit(){
  const apertureW=outerW-20,apertureH=outerH-20;
  const safe=desktop&&!instagram?(landscape?Math.max(0,apertureW-w):42):0;
  const innerW=apertureW-(landscape?safe:0),innerH=apertureH-(landscape?0:safe);
- const contentFit=desktop?Math.min(innerW/w,innerH/h):1;
+ const contentFit=showMockup?Math.min(innerW/w,innerH/h):1;
  const phoneScale=Math.min(Math.max(1,W-24)/outerW,Math.max(1,H-24)/outerH);
- scale=sideways?Math.min(W/h,H/w):desktop
+ scale=sideways?Math.min(W/h,H/w):showMockup
    ?phoneScale*contentFit
    :Math.min(W/w,H/h);
  stage.style.width=w+'px';stage.style.height=h+'px';
@@ -254,9 +256,9 @@ function fit(){
  updateOpeningBleed(v,W,H);
  // Desktop device chrome follows the existing stage, including rotation.
  // Reserve exterior bezel space without changing the native artboard.
- stage.dataset.desktopMockup=String(!mobile);
- const deskX=desktop?Math.max(0,(innerW/contentFit-w)/2):0;
- const deskY=desktop?Math.max(0,(innerH/contentFit-h)/2):0;
+ stage.dataset.desktopMockup=String(showMockup);
+ const deskX=showMockup?Math.max(0,(innerW/contentFit-w)/2):0;
+ const deskY=showMockup?Math.max(0,(innerH/contentFit-h)/2):0;
  stage.style.setProperty('--desk-x',deskX+'px');
  stage.style.setProperty('--desk-y',deskY+'px');
  stage.style.setProperty('--desk-notch-x',(desktop&&landscape?safe/contentFit:0)+'px');
@@ -264,7 +266,7 @@ function fit(){
  stage.style.setProperty('--desk-cover',String(Math.max(1,(apertureW/contentFit)/w,(apertureH/contentFit)/h)));
  stage.style.setProperty('--desk-radius',(49/contentFit)+'px');
  stage.dataset.mockupLandscape=String(landscape);
- if(desktop){
+ if(showMockup){
    let chrome=v.querySelector('#desktop-phone-chrome');
    if(!chrome){chrome=document.createElement('div');chrome.id='desktop-phone-chrome';chrome.setAttribute('aria-hidden','true');v.insertBefore(chrome,stage);}
    chrome.style.width=outerW+'px';chrome.style.height=outerH+'px';
