@@ -25,15 +25,16 @@ let packingAssetsWarmed=false;
 // A fresh blob URL then starts at frame zero without another network request.
 let ruptureWarmPromise=null,ruptureBuffer=null,rupturePlayUrl=null;
 let ruptureStillsPromise=null,ruptureStillsReady=false;
+let ruptureStillImages=[];
 function preloadRuptureStills(){
   if(ruptureStillsPromise)return ruptureStillsPromise;
   ruptureStillsPromise=Promise.all([A.blisterOneShotFirst,A.blisterOneShotLast].map(src=>{
     const image=new Image();image.decoding='sync';image.src=src;
-    return image.decode?image.decode():new Promise((resolve,reject)=>{
+    return (image.decode?image.decode():new Promise((resolve,reject)=>{
       if(image.complete&&image.naturalWidth)return resolve();
       image.onload=resolve;image.onerror=reject;
-    });
-  })).then(()=>{ruptureStillsReady=true;return true;})
+    })).then(()=>image);
+  })).then(images=>{ruptureStillImages=images;ruptureStillsReady=true;return true;})
     .catch(error=>{console.warn('[DCD] Rupture still decode:',error);ruptureStillsPromise=null;return false;});
   return ruptureStillsPromise;
 }
@@ -353,7 +354,17 @@ function mobilePullSide(p){
 }
 function completeIntroPull(){
   gesture.clear();
-  if(s.page==='01'&&s.phase==='guide')setPage('01','rupture');
+  if(s.page==='01'&&s.phase==='guide'){
+    // Do not rebuild the guide DOM: its painted compression image is the backing.
+    clearTimers();s.phase='rupture';save();stage.classList.replace('phase-guide','phase-rupture');
+    stage.querySelectorAll('.gesture,.guide-copy,.pull-zone').forEach(el=>el.remove());
+    const backing=stage.querySelector('.opening-blister-ready');
+    if(!backing){render();return;}
+    const gif=document.createElement('img');gif.className='lay opening-blister-motion opening-blister-awaiting opening-blister-rupture';
+    gif.style.cssText=backing.style.cssText;gif.alt='';gif.draggable=false;gif.decoding='sync';
+    backing.after(gif);
+    Promise.race([preloadRuptureGif(),new Promise(resolve=>setTimeout(resolve,300))]).then(()=>beginRuptureGif(gif));
+  }
 }
 function drawFigures(){
   // The same body image is drawn in every scene. The pack geometry, not the
@@ -1550,9 +1561,25 @@ function finishRupture(){
       });
       return;
     }
-    videoEnded=true;
-    setPage('02');
-    if(rupturePlayUrl){URL.revokeObjectURL(rupturePlayUrl);rupturePlayUrl=null;}
+    // Preserve the painted animation until the decoded final still is actually mounted.
+    const last=ruptureStillImages[1];
+    if(!last?.naturalWidth){setPage('02');return;}
+    const backing=stage.querySelector('.opening-blister-ready,.opening-blister-still');
+    const gif=stage.querySelector('.opening-blister-motion');
+    if(!backing||!gif){setPage('02');return;}
+    last.className='lay opening-blister-still opening-blister-last';last.style.cssText=gif.style.cssText;last.alt='';last.draggable=false;
+    gif.after(last);
+    if(stage.dataset.mobileBleed==='true'){
+      // Update the external bleed while retaining the same source geometry.
+      openingBleedImages.set(A.blisterOneShotLast,last);
+    }
+    videoEnded=true;clearTimers();s.page='02';s.phase='ready';save();
+    stage.classList.remove('page-01','phase-rupture');stage.classList.add('page-02','phase-ready');
+    window.DCD_CAMPAIGN_AUDIO?.setScene('02');window.DCD_SCENE_AUDIO?.scene?.('02');
+    fit();
+    stage.insertAdjacentHTML('beforeend',text('CLICK THE PACK TO START',26,828,376,96,'doto guide-blink poster-click-guide')+'<button class="full-hit" data-action="start" aria-label="Start"></button>');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(s.page==='02'&&last.isConnected){backing.remove();gif.remove();}}));
+    if(rupturePlayUrl){const oldUrl=rupturePlayUrl;rupturePlayUrl=null;requestAnimationFrame(()=>requestAnimationFrame(()=>URL.revokeObjectURL(oldUrl)));}
   }
 }
 function runIntro(p){setPage(p,'intro');later(()=>{

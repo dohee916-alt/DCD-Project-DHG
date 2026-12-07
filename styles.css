@@ -2442,3 +2442,6 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 
 /* Keep prescription checkbox geometry square on Safari/iPadOS and other browsers. */
 #stage :is(.options,.new-options) input[type="checkbox"]{-webkit-appearance:none!important;appearance:none!important;border-radius:0!important;}
+
+/* No light backing during first-visit opening image decode. */
+#stage:is(.page-01,.page-02){background-color:#cc794e;}
