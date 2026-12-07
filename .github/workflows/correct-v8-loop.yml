@@ -1,0 +1,60 @@
+name: Correct V8 loop endpoints and cadence
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/correct-v8-loop.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip -q install Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageChops,ImageStat
+          import json,re
+          m=Path('assets/motion')
+          src=m/'blister_v8_pingpong.webp'
+          with Image.open(src) as im:
+              frames=[]
+              for i in range(im.n_frames):
+                  im.seek(i); frames.append(im.convert('RGB'))
+          assert len(frames)==40
+          # Use actual original frames, not interpolated blends. Exclude fully open frame.
+          f=[x.resize((540,1080),Image.Resampling.LANCZOS) for x in frames[1:21]]
+          # Avoid duplicated turnaround and start frames. No 0% frame anywhere.
+          seq=f+f[-2:0:-1]
+          # Faster initial travel, then increasing squeeze speed; steady fast release.
+          delays=[65,60,55,50,45,40,35,32,30,28,26,24,22,20,20,20,20,20,20,20]+[33]*18
+          assert len(seq)==len(delays)==38
+          out=m/'blister_v8_pingpong_clean.webp'
+          seq[0].save(out,save_all=True,append_images=seq[1:],duration=delays,loop=0,quality=94,method=4,kmin=1,kmax=1)
+          with Image.open(out) as im:
+              actual=[]
+              for i in range(im.n_frames):
+                  im.seek(i); im.load(); actual.append(im.info['duration'])
+                  if i==0: im.convert('RGB').save(m/'blister_v8_pingpong_clean_first.png')
+              assert actual==delays and im.info['loop']==0 and im.size==(540,1080),(actual,delays)
+          c=Path('asset-config.js'); s=c.read_text()
+          s,n=re.subn(r'(blisterPingpong: ")[^"]+(")',r'\g<1>assets/motion/blister_v8_pingpong_clean.webp?v=v8-clean-fast\2',s); assert n==1
+          s,n=re.subn(r'(blisterPingpongFirst: ")[^"]+(")',r'\g<1>assets/motion/blister_v8_pingpong_clean_first.png?v=v8-clean-fast\2',s); assert n==1
+          s,n=re.subn(r'blisterPingpongMs: *\d+,[^\n]*',f'blisterPingpongMs: {sum(delays)}, // No flat endpoint, faster squeeze and release',s); assert n==1
+          c.write_text(s)
+          h=Path('index.html'); s=h.read_text()
+          s,n=re.subn(r'assets/motion/blister_v8_pingpong_smooth_first\.png\?v=[^"]+','assets/motion/blister_v8_pingpong_clean_first.png?v=v8-clean-fast',s); assert n==1
+          s,n=re.subn(r'asset-config\.js\?v=[^"]+','asset-config.js?v=v8-clean-fast',s); assert n==1
+          h.write_text(s)
+          meta=m/'motion-metadata.json'; d=json.loads(meta.read_text())
+          d['blister_v8_pingpong_clean']={'frames':38,'duration_ms':sum(delays),'size':[540,1080],'loop':0,'delays_ms':delays,'excluded_original_frame':0}
+          meta.write_text(json.dumps(d))
+          print('Verified original frames 1..20 and 19..2, no flat frame, duration',sum(delays),'size',out.stat().st_size)
+          PY
+          node --check asset-config.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/motion/blister_v8_pingpong_clean.webp assets/motion/blister_v8_pingpong_clean_first.png assets/motion/motion-metadata.json asset-config.js index.html
+          git commit -m 'Remove flat V8 loop frame and accelerate both directions without frame blending'
+          git push origin HEAD:main
