@@ -268,7 +268,7 @@ function workbenchActive(){return s.page==='workbench';}
 function workbenchReady(){return s.page==='workbench'&&s.phase==='ready';}
 function resumeWorkbench(){s.phase='ready';save();render();}
 
-const ropes={upper:{line:[6,20,406,596],pull:[-89,-117]},lower:{line:[8,752,406,615],pull:[101,116]}};
+const ropes={upper:{line:[6,20,406,596],pull:[-71,-104]},lower:{line:[8,752,406,615],pull:[97,130]}};
 function ropeAt(p){let closest=null,distance=Infinity;for(const [name,{line}] of Object.entries(ropes)){let [x1,y1,x2,y2]=line,t=clamp(((p.x-x1)*(x2-x1)+(p.y-y1)*(y2-y1))/((x2-x1)**2+(y2-y1)**2),0,1),d=Math.hypot(p.x-(x1+t*(x2-x1)),p.y-(y1+t*(y2-y1)));if(d<distance){closest=name;distance=d;}}return distance<=55?closest:null;}
 // Mouse/pen can grab either the rope or the actual animated guide.
 function desktopRopeAt(p,e){
@@ -392,8 +392,8 @@ function introMarkup(p){
   }else if(s.phase==='guide'){
     h+=text('PULL THE STRINGS APART',26,828,376,96,'doto guide-blink guide-copy');
     // Figma 여기확인1: visible bounding boxes, with mirrored upper hand.
-    h+=img(A.gestureHand,18,405,142,161,'gesture gesture-upper');
-    h+=img(A.gestureHand,250,556,141,161,'gesture gesture-lower');
+    h+=img(A.gestureHand,0,370,142,161,'gesture gesture-upper');
+    h+=img(A.gestureHand,253,552,141,161,'gesture gesture-lower');
     h+='<div class="pull-zone left-zone" aria-label="Pull left string"></div><div class="pull-zone right-zone" aria-label="Pull right string"></div>';
   }
   return h;
@@ -1996,13 +1996,14 @@ stage.addEventListener('change',e=>{
 });
 stage.addEventListener('pointerdown',e=>{let p=localPoint(e);if(s.page==='01'&&s.phase==='guide'){
   const isTouch=e.pointerType==='touch';
-  const rope=isTouch?mobilePullSide(p):desktopRopeAt(p,e);
+  const rope=isTouch?'spread':desktopRopeAt(p,e);
   if(!rope)return;
   e.preventDefault();
   // One active finger per poster side; do not replace a finger mid-drag.
-  if(isTouch&&[...gesture.values()].some(g=>g.type==='touch'&&g.rope===rope))return;
+  if(isTouch&&[...gesture.values()].filter(g=>g.type==='touch').length>=2)return;
   if(!isTouch)gesture.clear();
-  gesture.set(e.pointerId,{rope,start:p,type:isTouch?'touch':(e.pointerType||'mouse'),pulled:false});
+  gesture.set(e.pointerId,{rope,start:p,last:p,type:isTouch?'touch':(e.pointerType||'mouse'),pulled:false});
+  if(isTouch){const pair=[...gesture.values()].filter(g=>g.type==='touch');if(pair.length===2)pair.forEach(g=>{g.start={...g.last};});}
   try{stage.setPointerCapture(e.pointerId);}catch(error){console.warn('[DCD] Pointer capture:',error);}
   return;
 }
@@ -2011,11 +2012,17 @@ stage.addEventListener('pointermove',e=>{
   let p=localPoint(e);
   if(gesture.has(e.pointerId)){
     let g=gesture.get(e.pointerId);
-    g.pulled=g.pulled||pullDistance(g,p)>=(g.type==='touch'?25:10);
-    const active=[...gesture.values()];
-    const bothTouch=active.some(v=>v.type==='touch'&&v.rope==='left'&&v.pulled)
-      &&active.some(v=>v.type==='touch'&&v.rope==='right'&&v.pulled);
-    const mousePull=g.type!=='touch'&&g.pulled;
+    g.last=p;
+    const pair=[...gesture.values()].filter(v=>v.type==='touch');
+    let bothTouch=false;
+    if(pair.length===2){
+      const [a,b]=pair;
+      const before=Math.hypot(a.start.x-b.start.x,a.start.y-b.start.y);
+      const after=Math.hypot(a.last.x-b.last.x,a.last.y-b.last.y);
+      const horizontalGain=Math.abs(a.last.x-b.last.x)-Math.abs(a.start.x-b.start.x);
+      bothTouch=horizontalGain>=24 && after-before>=16;
+    }
+    const mousePull=g.type!=='touch'&&pullDistance(g,p)>=10;
     if((bothTouch||mousePull)&&s.page==='01'&&s.phase==='guide')completeIntroPull();
     return;
   }

@@ -1042,17 +1042,17 @@ canvas.figure{object-fit:contain!important}
 }
 #stage.page-01.phase-guide .gesture-upper{
  transform:scaleX(-1)!important;
- --gx:-89px;--gy:-117px;
+ --gx:-71px;--gy:-104px;
 }
 #stage.page-01.phase-guide .gesture-lower{
  transform:none!important;
- --gx:101px;--gy:116px;
+ --gx:97px;--gy:130px;
 }
 @keyframes figmaTryWebguideHands{
  /* Start -> outward pull -> disappear at destination -> instant reset.
     No backwards return movement appears between animation cycles. */
  0%,10%{translate:0 0;opacity:.7}
- 50%,60%{translate:var(--gx) var(--gy);opacity:.7}
+ 50%,60%{translate:var(--gx) var(--gy);opacity:.3}
  66%,99.9%{translate:var(--gx) var(--gy);opacity:0}
  100%{translate:0 0;opacity:0}
 }
