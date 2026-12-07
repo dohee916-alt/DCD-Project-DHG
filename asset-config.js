@@ -5,12 +5,12 @@ window.DCD_ASSETS = Object.freeze({
   posterAlternate: "assets/figma-current/hd/posterB.png",
   posterResult: "assets/figma-current/hd/posterResult-updated.png",
   openingBreakVideo: null, // Set when the approved rupture motion file exists.
-  openingLastFrame: "assets/motion/blister_3_to_5_one_shot_last.png?v=dome-20261207",
-  blisterPingpong: "assets/motion/blister_3_to_5_1_23_pingpong.gif?v=dome-2500-20261207",
-  blisterPingpongFirst: "assets/motion/blister_3_to_5_1_23_pingpong_first.png?v=dome-20261207",
-  blisterOneShot: "assets/motion/blister_3_to_5_one_shot.gif?v=dome-accelerated-fall-20261207",
-  blisterOneShotFirst: "assets/motion/blister_3_to_5_one_shot_first.png?v=dome-20261207",
-  blisterOneShotLast: "assets/motion/blister_3_to_5_one_shot_last.png?v=dome-20261207",
+  openingLastFrame: "assets/motion/blister_v8_rupture_last.png?v=v8-webp-20261207",
+  blisterPingpong: "assets/motion/blister_v8_pingpong.webp?v=v8-webp-20261207",
+  blisterPingpongFirst: "assets/motion/blister_v8_pingpong_first.png?v=v8-webp-20261207",
+  blisterOneShot: "assets/motion/blister_v8_rupture.webp?v=v8-webp-20261207",
+  blisterOneShotFirst: "assets/motion/blister_v8_rupture_first.png?v=v8-webp-20261207",
+  blisterOneShotLast: "assets/motion/blister_v8_rupture_last.png?v=v8-webp-20261207",
   workbenchBackground: "assets/figma-render/workbench-bg@2x.png",
   workbenchPack: "assets/figma-current/hd/web04-visible-figma-graded-crop-2x.png",
   workbenchTray: "assets/figma-current/hd/web04-tray-figma-adjusted-2x.png",
@@ -43,8 +43,8 @@ window.DCD_ASSETS = Object.freeze({
 });
 window.DCD_MOTION = Object.freeze({
   introMs: 1550,
-  blisterPingpongMs: 2500, // Accelerated squeeze 1240ms; uniform reverse 1260ms
-  blisterOneShotMs: 1500, // 17 frames; rupture at 680ms
+  blisterPingpongMs: 2500, // Original timing curve, 40 WebP frames
+  blisterOneShotMs: 1070, // V8 accelerated fall; impact at 680ms
   blisterRuptureImpactMs: 680, // After squeeze phase, before final foil tear
   rotateGuideMs: 3000,
   injectionMs: 1040, // Match injection cue: 1.48–2.52s (1040ms).

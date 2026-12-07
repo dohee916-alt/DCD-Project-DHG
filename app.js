@@ -52,7 +52,7 @@ function preloadRuptureGif(){
 function beginRuptureGif(gif){
   if(!gif||!gif.isConnected||s.page!=='01'||s.phase!=='rupture')return;
   const source=ruptureBuffer?
-    URL.createObjectURL(new Blob([ruptureBuffer],{type:'image/gif'})):A.blisterOneShot;
+    URL.createObjectURL(new Blob([ruptureBuffer],{type:'image/webp'})):A.blisterOneShot;
   if(ruptureBuffer)rupturePlayUrl=source;
   let started=false;
   const loaded=()=>{
