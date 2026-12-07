@@ -1,0 +1,83 @@
+name: Install stiff V8 assets and Figma opening updates
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/install-stiff-v8.yml']
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip -q install Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import hashlib,json,re
+          m=Path('assets/motion')
+          stem='blister_v8_stiff250_grid60'
+          loop=m/(stem+'_pingpong.webp')
+          burst=m/(stem+'_rupture.webp')
+          def read(p):
+              b=p.read_bytes()
+              print(p,hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest())
+              with Image.open(p) as im:
+                  frames=[]; delays=[]; rep=im.info.get('loop')
+                  for i in range(im.n_frames):
+                      im.seek(i); im.load()
+                      frames.append(im.convert('RGB')); delays.append(im.info['duration'])
+                  return frames,delays,rep
+          f,ld,lr=read(loop); b,bd,br=read(burst)
+          assert len(f)==38 and f[0].size==(540,1080) and sum(ld)==1869 and lr==0,(len(f),ld,lr)
+          assert len(b)==13 and b[0].size==(864,1728) and sum(bd)==660 and br==1,(len(b),bd,br)
+          assert sum(bd[:7])==420,bd
+          dest=m/'blister-v8-stiff-clock'; dest.mkdir(exist_ok=True)
+          for i,frame in enumerate(f[:20]):
+              frame.save(dest/f'{i:02d}.webp',lossless=True,method=4)
+          f[0].save(m/(stem+'_pingpong_first.png'))
+          b[0].save(m/(stem+'_rupture_first.png'))
+          b[-1].save(m/(stem+'_rupture_last.png'))
+          c=Path('asset-config.js'); s=c.read_text()
+          mapping={'blisterPingpong':stem+'_pingpong.webp','blisterPingpongFirst':stem+'_pingpong_first.png','blisterOneShot':stem+'_rupture.webp','blisterOneShotFirst':stem+'_rupture_first.png','blisterOneShotLast':stem+'_rupture_last.png','openingLastFrame':stem+'_rupture_last.png'}
+          for key,name in mapping.items():
+              s,n=re.subn(r'('+key+r': ")[^"]+(")',lambda a:a[1]+'assets/motion/'+name+'?v=stiff250-grid60'+a[2],s); assert n==1,key
+          c.write_text(s)
+          clock=Path('opening-clock.js'); s=clock.read_text()
+          assert 'assets/motion/blister-v8-clock/' in s
+          s=s.replace('assets/motion/blister-v8-clock/','assets/motion/blister-v8-stiff-clock/')
+          # Keep the verified common wall-clock timing from the new WebP.
+          s,n=re.subn(r'durations=\[[^\]]+\]', 'durations='+json.dumps(ld),s); assert n==1
+          clock.write_text(s)
+          a=Path('app.js'); s=a.read_text()
+          s,n=re.subn(r'function posterWords\(\)\{[^\n]+\}',"function posterWords(){const words=[['opening-title-the.svg',147.828,318.73,131,67],['opening-title-brand.svg',109.344,386.73,212,67],['opening-title-new.svg',143.188,456.73,147,67],['opening-title-glp.svg',123.235,525.962,181,68]];return words.map(([file,x,y,w,h])=>img('assets/figma-current/hd/'+file,x,y,w,h,'opening-title-figma')).join('');}",s); assert n==1
+          old="    openingEngraving()+\n    '<img class=\"reel-frame-overlay"
+          assert s.count(old)==1
+          s=s.replace(old,"    openingEngraving()+posterWords()+\n    '<img class=\"reel-frame-overlay")
+          s=s.replace("text('PULL THE STRINGS APART',26,826,376,96","text('PULL THE STRINGS APART',26,828,376,96")
+          s=s.replace("text('CLICK THE PACK TO START',26,826,376,96","text('CLICK THE PACK TO START',26,828,376,96")
+          a.write_text(s)
+          css=Path('styles.css')
+          with css.open('a') as o:
+              o.write('\n/* New Figma title exports already contain their 20% layer opacity. */\n#stage .opening-title-figma{z-index:5;opacity:1;object-fit:contain;pointer-events:none;}\n')
+          h=Path('index.html'); s=h.read_text()
+          s,n=re.subn(r'assets/motion/blister_v8_pingpong_clean_first\.png\?v=[^"]+','assets/motion/'+stem+'_pingpong_first.png?v=stiff250-grid60',s); assert n==1
+          for name in ['asset-config.js','app.js','styles.css','opening-clock.js','figma-glass-text.js']:
+              s,n=re.subn(re.escape(name)+r'\?v=[^"]+',name+'?v=stiff250-grid60',s); assert n==1,name
+          h.write_text(s)
+          meta=m/'motion-metadata.json'; d=json.loads(meta.read_text())
+          d[stem+'_pingpong']={'frames':len(f),'duration_ms':sum(ld),'size':[540,1080],'loop':0,'delays_ms':ld}
+          d[stem+'_rupture']={'frames':len(b),'duration_ms':sum(bd),'size':[864,1728],'loop':1,'impact_ms':420,'delays_ms':bd}
+          meta.write_text(json.dumps(d))
+          print('Verified stiff motion, timing, first/last stills and 20 decoded clock frames')
+          PY
+          node --check app.js
+          node --check opening-clock.js
+          node --check figma-glass-text.js
+          node --check asset-config.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/motion app.js styles.css index.html opening-clock.js asset-config.js
+          git commit -m 'Activate stiff V8 grid60 motion and updated Figma opening typography'
+          git push origin HEAD:main
