@@ -1,0 +1,116 @@
+name: Device-independent opening loop
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/opening-clock.yml']
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip -q install Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json,re
+          m=Path('assets/motion')
+          p=m/'blister_v8_pingpong_clean.webp'
+          out=m/'blister-v8-clock'
+          out.mkdir(exist_ok=True)
+          ds=[]; frames=[]
+          with Image.open(p) as im:
+              for i in range(im.n_frames):
+                  im.seek(i); im.load()
+                  frames.append(im.convert('RGB')); ds.append(im.info['duration'])
+          assert len(frames)==38 and sum(ds)==1246
+          # Static WebP files avoid browser animated-image timing rules. Reverse
+          # frames share the same decoded images as the forward sequence.
+          for i,frame in enumerate(frames[:20]):
+              frame.save(out/f'{i:02d}.webp',lossless=True,method=4)
+          for i in range(18):
+              assert frames[20+i].size==frames[18-i].size
+          order=list(range(20))+list(range(18,0,-1))
+          assert len(order)==38
+          # Desktop reference is not measured yet: choose 1.5x the current
+          # encoded clock as a first common-speed calibration on both devices.
+          edges=[round(sum(ds[:i])*1.5) for i in range(len(ds)+1)]
+          timing=[b-a for a,b in zip(edges,edges[1:])]
+          assert sum(timing)==1869
+          js=Path('opening-clock.js')
+          js.write_text('''(function(){
+            const order=ORDER, durations=DURATIONS;
+            const total=durations.reduce((a,b)=>a+b,0);
+            const ends=durations.map((_,i)=>durations.slice(0,i+1).reduce((a,b)=>a+b,0));
+            let loading=null;
+            function preload(){
+              if(loading)return loading;
+              loading=Promise.all(Array.from({length:20},(_,i)=>new Promise((resolve,reject)=>{
+                const im=new Image();
+                im.onload=async()=>{try{if(im.decode)await im.decode();resolve(im);}catch(e){reject(e);}};
+                im.onerror=reject;
+                im.src='assets/motion/blister-v8-clock/'+String(i).padStart(2,'0')+'.webp';
+              }))).catch(e=>{loading=null;throw e;});
+              return loading;
+            }
+            function mount(canvas){
+              if(canvas.dataset.clockMounted)return;
+              canvas.dataset.clockMounted='1';
+              preload().then(images=>{
+                if(!canvas.isConnected)return;
+                const ctx=canvas.getContext('2d',{alpha:false});
+                let start=null,last=-1;
+                function tick(now){
+                  if(!canvas.isConnected)return;
+                  if(start===null)start=now;
+                  const t=(now-start)%total;
+                  let index=ends.findIndex(x=>t<x);
+                  if(index<0)index=0;
+                  const frame=order[index];
+                  if(frame!==last){
+                    ctx.drawImage(images[frame],0,0,canvas.width,canvas.height);
+                    last=frame;
+                    canvas.classList.remove('opening-blister-awaiting');
+                  }
+                  requestAnimationFrame(tick);
+                }
+                requestAnimationFrame(tick);
+              }).catch(e=>{
+                console.warn('[DCD] Opening clock failed, fallback animated WebP',e);
+                if(!canvas.isConnected)return;
+                const im=new Image(); im.className=canvas.className; im.style.cssText=canvas.style.cssText;
+                im.onload=()=>im.classList.remove('opening-blister-awaiting');
+                im.src=window.DCD_ASSETS.blisterPingpong;
+                canvas.replaceWith(im);
+              });
+            }
+            window.DCDOpeningClock={mount,preload,total};
+          })();
+          '''.replace('ORDER',json.dumps(order)).replace('DURATIONS',json.dumps(timing)))
+          a=Path('app.js'); s=a.read_text()
+          needle="  return fallback+img(source,-27.2952,-15.2952,480.2952,960.5904,cls);"
+          assert s.count(needle)==1
+          s=s.replace(needle,"  if(mode==='loop'&&window.DCDOpeningClock)return fallback+'<canvas class=\"lay '+cls+'\" '+box(-27.2952,-15.2952,480.2952,960.5904)+' width=\"540\" height=\"1080\" data-opening-clock aria-hidden=\"true\"></canvas>';\n"+needle)
+          needle=" const animated=stage.querySelector('.opening-blister-motion');"
+          assert s.count(needle)==1
+          s=s.replace(needle," stage.querySelectorAll('canvas[data-opening-clock]').forEach(c=>window.DCDOpeningClock.mount(c));\n const animated=stage.querySelector('img.opening-blister-motion');")
+          a.write_text(s)
+          c=Path('asset-config.js'); s=c.read_text()
+          s,n=re.subn(r'blisterPingpongMs: *\d+,[^\n]*','blisterPingpongMs: 1869, // Device-independent opening clock',s); assert n==1
+          c.write_text(s)
+          h=Path('index.html'); s=h.read_text()
+          s,n=re.subn(r'asset-config\.js\?v=[^"]+','asset-config.js?v=opening-clock-20261207',s); assert n==1
+          s,n=re.subn(r'  <script src="app\.js\?v=[^"]+"></script>','  <script src="opening-clock.js?v=1"></script>\n  <script src="app.js?v=opening-clock-20261207"></script>',s); assert n==1
+          h.write_text(s)
+          print('Static frames',len(list(out.glob('*.webp'))),'clock',sum(timing), 'durations',timing)
+          PY
+          node --check opening-clock.js
+          node --check app.js
+          node --check asset-config.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/motion/blister-v8-clock opening-clock.js app.js asset-config.js index.html
+          git commit -m 'Use predecoded frames and elapsed-time clock for opening loop'
+          git push origin HEAD:main
