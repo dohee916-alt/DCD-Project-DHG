@@ -1042,7 +1042,7 @@ canvas.figure{object-fit:contain!important}
 }
 #stage.page-01.phase-guide .gesture-upper{
  transform:scaleX(-1)!important;
- --gx:-71px;--gy:-104px;
+ --gx:-68px;--gy:-74px;
 }
 #stage.page-01.phase-guide .gesture-lower{
  transform:none!important;

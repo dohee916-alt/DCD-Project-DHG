@@ -268,7 +268,7 @@ function workbenchActive(){return s.page==='workbench';}
 function workbenchReady(){return s.page==='workbench'&&s.phase==='ready';}
 function resumeWorkbench(){s.phase='ready';save();render();}
 
-const ropes={upper:{line:[6,20,406,596],pull:[-71,-104]},lower:{line:[8,752,406,615],pull:[97,130]}};
+const ropes={upper:{line:[6,20,406,596],pull:[-68,-74]},lower:{line:[8,752,406,615],pull:[97,130]}};
 function ropeAt(p){let closest=null,distance=Infinity;for(const [name,{line}] of Object.entries(ropes)){let [x1,y1,x2,y2]=line,t=clamp(((p.x-x1)*(x2-x1)+(p.y-y1)*(y2-y1))/((x2-x1)**2+(y2-y1)**2),0,1),d=Math.hypot(p.x-(x1+t*(x2-x1)),p.y-(y1+t*(y2-y1)));if(d<distance){closest=name;distance=d;}}return distance<=55?closest:null;}
 // Mouse/pen can grab either the rope or the actual animated guide.
 function desktopRopeAt(p,e){
