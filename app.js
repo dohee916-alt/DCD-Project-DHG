@@ -336,6 +336,7 @@ function blisterMotionLayer(source,mode,still){
   // finishes loading: never fall back to the old poster/alternate images.
   const fallback=still?img(still,-27.2952,-15.2952,480.2952,960.5904,'opening-blister-still'):'';
   const cls=(still?'opening-blister-motion opening-blister-awaiting ':'opening-blister-still ')+'opening-blister-'+mode;
+  if(mode==='loop'&&window.DCDOpeningClock)return fallback+'<canvas class="lay '+cls+'" '+box(-27.2952,-15.2952,480.2952,960.5904)+' width="540" height="1080" data-opening-clock aria-hidden="true"></canvas>';
   return fallback+img(source,-27.2952,-15.2952,480.2952,960.5904,cls);
 }
 // Figma 03_MOBILE_WEB: Reel0 and Reel1 use one Instagram 2026 chrome layout.
@@ -1473,7 +1474,8 @@ if(packHand){
  }
  if(s.page==='14')bindNewSignature();
  if(s.page==='arFace')attachArCamera();
- const animated=stage.querySelector('.opening-blister-motion');
+ stage.querySelectorAll('canvas[data-opening-clock]').forEach(c=>window.DCDOpeningClock.mount(c));
+ const animated=stage.querySelector('img.opening-blister-motion');
  if(animated){
    if(s.page==='01'&&s.phase==='rupture'){
      // Keep the first frame on screen until the prefetched GIF is decoded.

@@ -43,7 +43,7 @@ window.DCD_ASSETS = Object.freeze({
 });
 window.DCD_MOTION = Object.freeze({
   introMs: 1550,
-  blisterPingpongMs: 1246, // No flat endpoint, faster squeeze and release
+  blisterPingpongMs: 1869, // Device-independent opening clock
   blisterOneShotMs: 660, // Accelerated rupture
   blisterRuptureImpactMs: 420, // Synced to frame 7
   rotateGuideMs: 3000,
