@@ -210,7 +210,8 @@ function fit(){
  // when the user physically turns the phone upright, simply unrotate it.
  // This is a layout fit, NOT a simulated device-orientation animation.
  const ar=['ar','arOpen','arFace'].includes(s.page);
- const sideways=ar&&phoneDevice()&&W>H;
+ const tabletPortrait=ar&&tabletDevice()&&W>H;
+ const sideways=ar&&phoneDevice()&&!tabletPortrait&&W>H;
  v.classList.toggle('workbench-viewport',w>h);
  const desktop=!phoneDevice();
  const reelMockup=!desktop&&['reel0','00'].includes(s.page);
@@ -239,7 +240,7 @@ function fit(){
  // Keep the authored stage scale; expose the extra physical viewport in
  // native design units instead of scaling or moving interactive objects.
  const mobile=phoneDevice();
- const extraX=mobile?Math.max(0,((sideways?H:W)/scale-w)/2):0;
+ const extraX=mobile&&!tabletPortrait?Math.max(0,((sideways?H:W)/scale-w)/2):0;
  const extraY=mobile?Math.max(0,((sideways?W:H)/scale-h)/2):0;
  stage.style.setProperty('--bleed-x',extraX+'px');
  stage.style.setProperty('--bleed-y',extraY+'px');
@@ -252,7 +253,8 @@ function fit(){
  const tickerHeight=(428+2*extraX)/1.0595;
  stage.style.setProperty('--ticker-rot-top',tickerTop+'px');
  stage.style.setProperty('--ticker-rot-height',tickerHeight+'px');
- stage.dataset.mobileBleed=String(mobile);
+ stage.dataset.mobileBleed=String(mobile&&!tabletPortrait);
+ stage.dataset.tabletArPortrait=String(tabletPortrait);
  updateOpeningBleed(v,W,H);
  // Desktop device chrome follows the existing stage, including rotation.
  // Reserve exterior bezel space without changing the native artboard.
@@ -1161,6 +1163,10 @@ function copyRenderedCanvases(source,copy){
     try{dest.getContext('2d')?.drawImage(c,0,0);}catch(error){console.warn('[DCD] AR handoff canvas:',error);}
   });
 }
+function tabletDevice(){
+ const ua=navigator.userAgent;
+ return /iPad/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)||(/Android/i.test(ua)&&!/Mobile/i.test(ua));
+}
 function phoneDevice(){
   return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||
     (navigator.maxTouchPoints>1&&/Macintosh/i.test(navigator.userAgent));
@@ -1428,7 +1434,8 @@ async function beginAr(){
     wrapper.remove();
     view.classList.remove('dcd-ar-warm-bridge');
     arHandoffActive=false;
-    if(mobile&&window.innerWidth>window.innerHeight){
+    if(mobile)fit();
+    if(mobile&&!tabletDevice()&&window.innerWidth>window.innerHeight){
       // AR remains portrait. A physical orientation change naturally refits.
       stage.classList.add('dcd-ar-await-portrait');
     }
