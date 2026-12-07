@@ -1,0 +1,77 @@
+name: Restore original loop cadence with V8 visuals
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/restore-v8-loop-cadence.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip -q install Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageChops,ImageStat
+          import json,re,hashlib
+          m=Path('assets/motion')
+          p=m/'blister_v8_pingpong.webp'
+          def frames(path):
+              with Image.open(path) as im:
+                  out=[]; ds=[]
+                  for i in range(im.n_frames):
+                      im.seek(i); im.load()
+                      out.append(im.convert('RGB')); ds.append(im.info['duration'])
+                  return out,ds
+          old,ot=frames(m/'blister_3_to_5_1_23_pingpong.gif')
+          assert len(old)==43 and sum(ot)==2500
+          src,st=frames(p)
+          assert len(src)==40
+          # Uploaded V8 is 21 forward frames and 19 reverse frames.
+          # Rebuild from the forward sequence only, to guarantee correct order.
+          # Normalize 0..200 to the previous 22 positions without duplicating endpoints.
+          forward=src[:21]
+          def interpolate(seq,n):
+              out=[]
+              for i in range(n):
+                  t=i*(len(seq)-1)/(n-1)
+                  j=min(int(t),len(seq)-2)
+                  out.append(Image.blend(seq[j],seq[j+1],t-j) if t!=int(t) else seq[int(t)].copy())
+              return out
+          # 22 forward positions, 21 reverse positions; old exact cadence.
+          f=[im.resize((540,1080),Image.Resampling.LANCZOS) for im in interpolate(forward,22)]
+          seq=f+f[-2::-1]
+          timing=[150,150,120,110,90,80,70,60,50,50,40,40,30,30,30,20,20,20,20,20,20,20]+[60]*21
+          assert len(seq)==len(timing)==43 and sum(timing)==2500
+          # Encode full-color WebP at previous working resolution.
+          out=m/'blister_v8_pingpong_smooth.webp'
+          # Pillow may merge identical boundary frames across cycles, so verify actual output.
+          seq[0].save(out,save_all=True,append_images=seq[1:],duration=timing,loop=0,quality=96,method=4,minimize_size=False,kmin=1,kmax=1)
+          actual,ds=frames(out)
+          assert len(actual)==43 and ds==timing,(len(actual),ds)
+          with Image.open(out) as im: assert im.size==(540,1080) and im.info['loop']==0
+          actual[0].save(m/'blister_v8_pingpong_smooth_first.png')
+          # Preserve the rupture assets and their timing.
+          c=Path('asset-config.js'); s=c.read_text()
+          s,n=re.subn(r'(blisterPingpong: ")[^"]+(")',r'\g<1>assets/motion/blister_v8_pingpong_smooth.webp?v=v8-original-cadence\2',s); assert n==1
+          s,n=re.subn(r'(blisterPingpongFirst: ")[^"]+(")',r'\g<1>assets/motion/blister_v8_pingpong_smooth_first.png?v=v8-original-cadence\2',s); assert n==1
+          s,n=re.subn(r'blisterPingpongMs: *\d+,[^\n]*','blisterPingpongMs: 2500, // Exact November 24 squeeze and release cadence',s); assert n==1
+          c.write_text(s)
+          h=Path('index.html'); s=h.read_text()
+          s,n=re.subn(r'assets/motion/blister_v8_pingpong_first\.png\?v=[^"]+','assets/motion/blister_v8_pingpong_smooth_first.png?v=v8-original-cadence',s); assert n==1
+          s,n=re.subn(r'asset-config\.js\?v=[^"]+','asset-config.js?v=v8-original-cadence',s); assert n==1
+          h.write_text(s)
+          meta=m/'motion-metadata.json'; d=json.loads(meta.read_text())
+          d['blister_v8_pingpong_smooth']={'frames':43,'duration_ms':2500,'size':[540,1080],'loop':0,'delays_ms':timing}
+          meta.write_text(json.dumps(d))
+          print('Old actual cadence:',ot)
+          print('Restored cadence:',ds,'bytes:',out.stat().st_size)
+          PY
+          node --check asset-config.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/motion/blister_v8_pingpong_smooth.webp assets/motion/blister_v8_pingpong_smooth_first.png assets/motion/motion-metadata.json asset-config.js index.html
+          git commit -m 'Restore November 24 loop cadence at original resolution using V8 visuals'
+          git push origin HEAD:main
