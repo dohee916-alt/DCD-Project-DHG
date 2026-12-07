@@ -268,7 +268,7 @@ function workbenchActive(){return s.page==='workbench';}
 function workbenchReady(){return s.page==='workbench'&&s.phase==='ready';}
 function resumeWorkbench(){s.phase='ready';save();render();}
 
-const ropes={upper:{line:[6,20,406,596],pull:[-68,-74]},lower:{line:[8,752,406,615],pull:[97,130]}};
+const ropes={upper:{line:[6,20,406,596],pull:[-71,-68]},lower:{line:[8,752,406,615],pull:[89,102]}};
 function ropeAt(p){let closest=null,distance=Infinity;for(const [name,{line}] of Object.entries(ropes)){let [x1,y1,x2,y2]=line,t=clamp(((p.x-x1)*(x2-x1)+(p.y-y1)*(y2-y1))/((x2-x1)**2+(y2-y1)**2),0,1),d=Math.hypot(p.x-(x1+t*(x2-x1)),p.y-(y1+t*(y2-y1)));if(d<distance){closest=name;distance=d;}}return distance<=55?closest:null;}
 // Mouse/pen can grab either the rope or the actual animated guide.
 function desktopRopeAt(p,e){
@@ -392,8 +392,8 @@ function introMarkup(p){
   }else if(s.phase==='guide'){
     h+=text('PULL THE STRINGS APART',26,828,376,96,'doto guide-blink guide-copy');
     // Figma 여기확인1: visible bounding boxes, with mirrored upper hand.
-    h+=img(A.gestureHand,0,370,142,161,'gesture gesture-upper');
-    h+=img(A.gestureHand,253,552,141,161,'gesture gesture-lower');
+    h+=img(A.gestureHand,-3,371,142,161,'gesture gesture-upper');
+    h+=img(A.gestureHand,261,557,141,161,'gesture gesture-lower');
     h+='<div class="pull-zone left-zone" aria-label="Pull left string"></div><div class="pull-zone right-zone" aria-label="Pull right string"></div>';
   }
   return h;

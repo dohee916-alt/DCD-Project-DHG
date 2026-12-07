@@ -1042,11 +1042,11 @@ canvas.figure{object-fit:contain!important}
 }
 #stage.page-01.phase-guide .gesture-upper{
  transform:scaleX(-1)!important;
- --gx:-68px;--gy:-74px;
+ --gx:-71px;--gy:-68px;
 }
 #stage.page-01.phase-guide .gesture-lower{
  transform:none!important;
- --gx:97px;--gy:130px;
+ --gx:89px;--gy:102px;
 }
 @keyframes figmaTryWebguideHands{
  /* Start -> outward pull -> disappear at destination -> instant reset.
