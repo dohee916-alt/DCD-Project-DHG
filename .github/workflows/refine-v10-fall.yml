@@ -1,0 +1,67 @@
+name: Refine V10 falling silhouette and vignette
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/refine-v10-fall.yml']
+permissions:
+  contents: write
+jobs:
+  refine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip -q install Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json,re,hashlib
+          m=Path('assets/motion')
+          src=m/'blister_v10_final_rupture.webp'
+          dst=m/'blister_v10_final_rupture_readable.webp'
+          def inspect(p):
+              with Image.open(p) as im:
+                  ds=[]; hashes=[]
+                  for i in range(im.n_frames):
+                      im.seek(i); im.load()
+                      ds.append(im.info['duration'])
+                      hashes.append(hashlib.sha256(im.convert('RGBA').tobytes()).hexdigest())
+                  return ds,hashes,im.size,im.info['loop']
+          old,hashes,size,loop=inspect(src)
+          assert old==[90,80,70,60,50,40,30,65,45,30,20,15,65] and loop==1
+          ds=old[:7]+[110,95,75,50,30,65]
+          assert sum(ds[:7])==420 and sum(ds)==845
+          b=bytearray(src.read_bytes())
+          pos=12; offsets=[]
+          while pos+8<=len(b):
+              n=int.from_bytes(b[pos+4:pos+8],'little')
+              if b[pos:pos+4]==b'ANMF': offsets.append(pos+20)
+              pos+=8+n+(n&1)
+          assert pos==len(b) and len(offsets)==len(ds)
+          for off,d in zip(offsets,ds): b[off:off+3]=d.to_bytes(3,'little')
+          dst.write_bytes(b)
+          assert inspect(dst)==(ds,hashes,size,loop)
+          c=Path('asset-config.js'); s=c.read_text()
+          s,n=re.subn(r'(blisterOneShot: ")[^"]+(")',r'\g<1>assets/motion/blister_v10_final_rupture_readable.webp?v=v10-fall-readable\2',s); assert n==1
+          s,n=re.subn(r'blisterOneShotMs: *\d+,[^\n]*','blisterOneShotMs: 845, // Readable fall, progressively accelerating',s); assert n==1
+          c.write_text(s)
+          css=Path('styles.css'); s=css.read_text()
+          old='radial-gradient(ellipse 74% 70% at 50% 46%,transparent 49%,rgba(61,22,9,.045) 69%,rgba(61,22,9,.14) 88%,rgba(61,22,9,.23) 100%)'
+          new='radial-gradient(ellipse 72% 68% at 50% 46%,transparent 46%,rgba(61,22,9,.085) 67%,rgba(61,22,9,.23) 88%,rgba(61,22,9,.36) 100%)'
+          assert s.count(old)==1
+          css.write_text(s.replace(old,new))
+          h=Path('index.html'); s=h.read_text()
+          for name in ['asset-config.js','styles.css']:
+              s,n=re.subn(re.escape(name)+r'\?v=[^"]+',name+'?v=v10-fall-vignette',s); assert n==1,name
+          h.write_text(s)
+          meta=m/'motion-metadata.json'; d=json.loads(meta.read_text())
+          d['blister_v10_final_rupture_readable']={'frames':13,'duration_ms':sum(ds),'size':list(size),'loop':1,'impact_ms':420,'delays_ms':ds}
+          meta.write_text(json.dumps(d))
+          print('Verified identical pixels; impact 420ms; fall 360ms; total 845ms')
+          PY
+          node --check asset-config.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/motion/blister_v10_final_rupture_readable.webp assets/motion/motion-metadata.json asset-config.js styles.css index.html
+          git commit -m 'Make falling silhouette readable and strengthen opening vignette'
+          git push origin HEAD:main
