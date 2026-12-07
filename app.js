@@ -379,8 +379,7 @@ function introMarkup(p){
     '<button class="full-hit" data-action="enter" aria-label="Continue to the interactive advertisement"></button>';
   // Approved GIFs entirely replace the superseded pair of alternating
   // poster photos. No old poster is allowed to flash behind a new GIF.
-  let h='<div class="poster-gradient poster-gradient-a"></div><div class="poster-gradient poster-gradient-b"></div><div class="poster-gradient poster-gradient-c"></div><div class="poster-gradient poster-gradient-d"></div>'+
-    openingEngraving();
+  let h=openingEngraving();
   if(p==='00')h+=blisterMotionLayer(A.blisterPingpong,'loop',A.blisterPingpongFirst);
   else if(s.phase==='rupture')h+=blisterMotionLayer(A.blisterOneShotFirst,'rupture',A.blisterOneShotFirst);
   else h+=blisterMotionLayer(A.blisterOneShotFirst,'ready');
@@ -401,7 +400,6 @@ function introMarkup(p){
 function resultMarkup(){
   const root='assets/figma-current/hd/';
   return blisterMotionLayer(A.blisterOneShotLast,'last')+
-    '<div class="poster-gradient poster-gradient-a"></div><div class="poster-gradient poster-gradient-b"></div><div class="poster-gradient poster-gradient-c"></div><div class="poster-gradient poster-gradient-d"></div>'+
     openingEngraving()+
     text('CLICK THE PACK TO START',26,828,376,96,'doto guide-blink poster-click-guide')+
     '<button class="full-hit" data-action="start" aria-label="Start"></button>';
