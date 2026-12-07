@@ -2418,3 +2418,6 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 #stage .opening-title-stack{position:absolute;inset:0;z-index:10;pointer-events:none;isolation:isolate;opacity:1;visibility:visible;animation:none;}
 #stage .opening-title-stack .opening-title-figma{z-index:0!important;opacity:1!important;visibility:visible!important;display:block!important;animation:none!important;transform:none!important;}
 #stage .opening-title-stack .opening-title-figma{backface-visibility:hidden;-webkit-backface-visibility:hidden;}
+
+/* Blister-only soft vignette, consistently applied across opening, guide, rupture and result. UI remains above. */
+#stage .opening-blister-vignette{position:absolute;left:0;top:0;width:428px;height:926px;z-index:3;pointer-events:none;background:radial-gradient(ellipse 74% 70% at 50% 46%,transparent 49%,rgba(61,22,9,.045) 69%,rgba(61,22,9,.14) 88%,rgba(61,22,9,.23) 100%);}
