@@ -1,0 +1,57 @@
+name: Smooth V21 rupture acceleration
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v21-smooth-fall.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip -q install Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json,re,hashlib
+          m=Path('assets/motion')
+          src=m/'blister_v21_rupture.webp'
+          dst=m/'blister_v21_rupture_smooth_fall.webp'
+          def inspect(p):
+              with Image.open(p) as im:
+                  ds=[]; hashes=[]
+                  for i in range(im.n_frames):
+                      im.seek(i); im.load()
+                      ds.append(im.info['duration'])
+                      hashes.append(hashlib.sha256(im.convert('RGBA').tobytes()).hexdigest())
+                  return ds,hashes,im.size,im.info['loop']
+          old,hashes,size,loop=inspect(src)
+          assert old==[90,80,70,60,60,45,25,45,105,70,20,15,15]
+          ds=old[:7]+[85,65,50,35,20,15]
+          assert sum(ds)==700 and sum(ds[:7])==430
+          b=bytearray(src.read_bytes())
+          pos=12; offsets=[]
+          while pos+8<=len(b):
+              n=int.from_bytes(b[pos+4:pos+8],'little')
+              if b[pos:pos+4]==b'ANMF': offsets.append(pos+20)
+              pos+=8+n+(n&1)
+          assert pos==len(b) and len(offsets)==len(ds)
+          for off,d in zip(offsets,ds): b[off:off+3]=d.to_bytes(3,'little')
+          dst.write_bytes(b)
+          assert inspect(dst)==(ds,hashes,size,loop)
+          c=Path('asset-config.js'); s=c.read_text()
+          s,n=re.subn(r'(blisterOneShot: ")[^"]+(")',r'\g<1>assets/motion/blister_v21_rupture_smooth_fall.webp?v=v21-smooth-fall\2',s); assert n==1
+          c.write_text(s)
+          h=Path('index.html'); s=h.read_text()
+          s,n=re.subn(r'asset-config\.js\?v=[^"]+','asset-config.js?v=v21-smooth-fall',s); assert n==1
+          h.write_text(s)
+          p=m/'motion-metadata.json'; d=json.loads(p.read_text()); d['blister_v21_rupture_smooth_fall']={'frames':13,'duration_ms':700,'size':list(size),'loop':loop,'impact_ms':430,'delays_ms':ds}; p.write_text(json.dumps(d))
+          PY
+          node --check asset-config.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/motion/blister_v21_rupture_smooth_fall.webp assets/motion/motion-metadata.json asset-config.js index.html
+          git commit -m 'Smooth V21 post-rupture acceleration without changing pixels'
+          git push origin HEAD:main
