@@ -2468,3 +2468,7 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 
 /* A warm backing prevents transient dark video/blank frames tinting the sound pill brown. */
 #stage .opening-sound-gate::before{background-color:#ffc2a7;background-image:linear-gradient(161.78deg,#ffe1dc 0%,rgba(255,131,85,.7) 53.8462%,#ffe0dc 100%);}
+
+/* Optical alignment: center both checkbox states on the actual text glyphs, not the line box. */
+#stage .new-options label > input[type="checkbox"],
+#stage .new-options label > .new-checked-asset{translate:0 -1.25px;}
