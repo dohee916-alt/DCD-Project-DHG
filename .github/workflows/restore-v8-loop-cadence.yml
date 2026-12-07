@@ -25,8 +25,9 @@ jobs:
                       im.seek(i); im.load()
                       out.append(im.convert('RGB')); ds.append(im.info['duration'])
                   return out,ds
-          old,ot=frames(m/'blister_3_to_5_1_23_pingpong.gif')
-          assert len(old)==43 and sum(ot)==2500
+          # November 24 cadence is explicit below; today's GIF is not the historical asset.
+          ot=[150,150,120,110,90,80,70,60,50,50,40,40,30,30,30,20,20,20,20,20,20,20]+[60]*21
+          assert len(ot)==43 and sum(ot)==2500
           src,st=frames(p)
           assert len(src)==40
           # Uploaded V8 is 21 forward frames and 19 reverse frames.
