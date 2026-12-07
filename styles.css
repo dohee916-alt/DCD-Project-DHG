@@ -2420,4 +2420,4 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 #stage .opening-title-stack .opening-title-figma{backface-visibility:hidden;-webkit-backface-visibility:hidden;}
 
 /* Blister-only soft vignette, consistently applied across opening, guide, rupture and result. UI remains above. */
-#stage .opening-blister-vignette{position:absolute;left:0;top:0;width:428px;height:926px;z-index:3;pointer-events:none;background:radial-gradient(ellipse 72% 68% at 50% 46%,transparent 46%,rgba(61,22,9,.085) 67%,rgba(61,22,9,.23) 88%,rgba(61,22,9,.36) 100%);}
+#stage .opening-blister-vignette{position:absolute;left:0;top:0;width:428px;height:926px;z-index:3;pointer-events:none;background:radial-gradient(ellipse 72% 68% at 50% 46%,transparent 46%,rgba(151,45,0,.085) 67%,rgba(151,45,0,.23) 88%,rgba(151,45,0,.36) 100%);}
