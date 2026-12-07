@@ -8,7 +8,7 @@ window.DCD_ASSETS = Object.freeze({
   openingLastFrame: "assets/motion/blister_3_to_5_one_shot_last.png?v=dome-20261207",
   blisterPingpong: "assets/motion/blister_3_to_5_1_23_pingpong.gif?v=dome-2500-20261207",
   blisterPingpongFirst: "assets/motion/blister_3_to_5_1_23_pingpong_first.png?v=dome-20261207",
-  blisterOneShot: "assets/motion/blister_3_to_5_one_shot.gif?v=dome-rupture-1500-20261207",
+  blisterOneShot: "assets/motion/blister_3_to_5_one_shot.gif?v=dome-accelerated-fall-20261207",
   blisterOneShotFirst: "assets/motion/blister_3_to_5_one_shot_first.png?v=dome-20261207",
   blisterOneShotLast: "assets/motion/blister_3_to_5_one_shot_last.png?v=dome-20261207",
   workbenchBackground: "assets/figma-render/workbench-bg@2x.png",
