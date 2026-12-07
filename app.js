@@ -333,9 +333,9 @@ function posterWords(){const words=[['poster-the.svg',147.828,354.73,131,67],['p
 function blisterMotionLayer(source,mode,still){
   // Keep the SAME approved first frame visible behind the GIF until it
   // finishes loading: never fall back to the old poster/alternate images.
-  const fallback=still?img(still,-16,0,467,934,'opening-blister-still'):'';
+  const fallback=still?img(still,-53,-41,506,1012,'opening-blister-still'):'';
   const cls=(still?'opening-blister-motion opening-blister-awaiting ':'opening-blister-still ')+'opening-blister-'+mode;
-  return fallback+img(source,-16,0,467,934,cls);
+  return fallback+img(source,-53,-41,506,1012,cls);
 }
 // Figma 03_MOBILE_WEB: Reel0 and Reel1 use one Instagram 2026 chrome layout.
 function reelChromeMarkup(reel){
