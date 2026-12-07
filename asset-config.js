@@ -8,7 +8,7 @@ window.DCD_ASSETS = Object.freeze({
   openingLastFrame: "assets/motion/blister_v11_metal_rupture_last.png?v=v11-metal",
   blisterPingpong: "assets/motion/blister_v10_final_pingpong.webp?v=v10-final",
   blisterPingpongFirst: "assets/motion/blister_v10_final_pingpong_first.png?v=v10-final",
-  blisterOneShot: "assets/motion/blister_v11_metal_rupture_impact.webp?v=v11-impact",
+  blisterOneShot: "assets/motion/blister_v11_metal_rupture_tear_hold.webp?v=v11-tear-hold",
   blisterOneShotFirst: "assets/motion/blister_v11_metal_rupture_first.png?v=v11-metal",
   blisterOneShotLast: "assets/motion/blister_v11_metal_rupture_last.png?v=v11-metal",
   workbenchBackground: "assets/figma-render/workbench-bg@2x.png",
@@ -44,7 +44,7 @@ window.DCD_ASSETS = Object.freeze({
 window.DCD_MOTION = Object.freeze({
   introMs: 1550,
   blisterPingpongMs: 1882, // Device-independent opening clock
-  blisterOneShotMs: 700, // Accelerate after silhouette exits
+  blisterOneShotMs: 740, // Accelerate after silhouette exits
   blisterRuptureImpactMs: 430, // Synced to frame 7
   rotateGuideMs: 3000,
   injectionMs: 1040, // Match injection cue: 1.48–2.52s (1040ms).
