@@ -217,7 +217,7 @@ function fit(){
  // when the user physically turns the phone upright, simply unrotate it.
  // This is a layout fit, NOT a simulated device-orientation animation.
  const ar=['ar','arOpen','arFace'].includes(s.page);
- const tabletSideways=tabletDevice()&&W>H&&['reel0','00','01','02','03','ar','arOpen','arFace'].includes(s.page)&&s.page!=='03';
+ const tabletSideways=tabletDevice()&&W>H&&['reel0','00','01','02','03','ar','arOpen','arFace'].includes(s.page);
  const sideways=tabletSideways||(ar&&phoneDevice()&&W>H);
  v.classList.toggle('workbench-viewport',w>h);
  const desktop=!phoneDevice();

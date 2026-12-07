@@ -2465,3 +2465,6 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 #stage.page-reel0 .reel-screen-zero .opening-sound-gate::before,
 #stage.page-reel0 .reel-screen-zero .opening-sound-gate::after{left:17px;top:3px}
 #stage .opening-sound-gate .opening-sound-figma-asset{z-index:1}
+
+/* A warm backing prevents transient dark video/blank frames tinting the sound pill brown. */
+#stage .opening-sound-gate::before{background-color:#ffc2a7;background-image:linear-gradient(161.78deg,#ffe1dc 0%,rgba(255,131,85,.7) 53.8462%,#ffe0dc 100%);}
