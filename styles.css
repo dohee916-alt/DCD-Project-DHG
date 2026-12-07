@@ -2395,13 +2395,18 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 /* Figma 1445:243 / 1445:244: actual two-line engraved glyphs, 428×926 coordinates.
    Solid layer 50%; Glass layer 70% with 20% orange fill, depth 1, -45deg light, intensity .8.
    CSS directional edge lighting approximates Figma's proprietary Glass shader without per-frame canvas work. */
-#stage .opening-engraving{z-index:5;pointer-events:none;overflow:visible;font:700 24px/24px "Source Sans 3",sans-serif;letter-spacing:0;text-align:center;color:#e46b3e;}
-#stage .opening-engraving span{position:absolute;inset:0;display:block;white-space:nowrap;}
-#stage .opening-engraving-base{opacity:.5;color:#e46b3e;font-weight:700;}
-#stage .opening-engraving-glass{opacity:.7;font-weight:700;color:rgba(228,107,62,.2);text-shadow:-.4px -.4px .15px rgba(166,68,36,.52),.45px .45px .2px rgba(255,239,219,.88);}
-#stage .reel-screen-one .opening-engraving{z-index:5;}
+
+
+
+
+
 #stage.page-01 .guide-copy,#stage .poster-click-guide{font-size:16px!important;line-height:28px!important;font-weight:900!important;color:#f9f6f2!important;}
 
 /* Align actual text centers to 214px and retain the Figma 24px line grid. */
-#stage .opening-engraving{font-weight:700!important;text-align:center!important;}
+
 #stage.page-01 .guide-copy,#stage .poster-click-guide{text-align:center!important;}
+
+/* Opening prompts retain continuous blinking until their page changes. */
+#stage.page-01.phase-guide .guide-copy,#stage.page-02 .poster-click-guide{animation:dcdOpeningPromptBlink 1s steps(1,end) infinite!important;animation-fill-mode:none!important;visibility:visible!important;z-index:9!important;}
+@keyframes dcdOpeningPromptBlink{0%,100%{opacity:1}50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#stage.page-01.phase-guide .guide-copy,#stage.page-02 .poster-click-guide{animation:none!important;opacity:1!important;}}

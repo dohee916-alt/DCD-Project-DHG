@@ -368,7 +368,7 @@ function reelStackMarkup(){
  '<div class="reel-comment-footer" aria-hidden="true"><div class="reel-comment-pill">Add a comment...</div></div>';
 }
 function openingEngraving(){
-  return '<div class="lay opening-engraving" '+box(30,151,368,48)+' aria-hidden="true"><span class="opening-engraving-base">EASIEST CUT<br>FOR YOUR DIET</span><span class="opening-engraving-glass">EASIEST CUT<br>FOR YOUR DIET</span></div>';
+  return figmaGlassText('engraving',134.5,154.064,159,41,'assets/figma-current/hd/opening-engraving-base.svg','assets/figma-current/hd/opening-engraving-glass.svg');
 }
 function introMarkup(p){
   if(p==='00')return blisterMotionLayer(A.blisterPingpong,'loop',A.blisterPingpongFirst)+
