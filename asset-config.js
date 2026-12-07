@@ -7,7 +7,7 @@ window.DCD_ASSETS = Object.freeze({
   openingBreakVideo: null, // Set when the approved rupture motion file exists.
   openingLastFrame: "assets/motion/blister_v21_rupture_last.png?v=v21",
   blisterPingpong: "assets/motion/blister_v21_pingpong.webp?v=v21",
-  blisterPingpongFirst: "assets/motion/blister_v21_pingpong_first.png?v=v21",
+  blisterPingpongFirst: "assets/motion/blister-v21-clock/01.webp?v=v21-nozero",
   blisterOneShot: "assets/motion/blister_v21_rupture.webp?v=v21",
   blisterOneShotFirst: "assets/motion/blister_v21_rupture_first.png?v=v21",
   blisterOneShotLast: "assets/motion/blister_v21_rupture_last.png?v=v21",
@@ -43,7 +43,7 @@ window.DCD_ASSETS = Object.freeze({
 });
 window.DCD_MOTION = Object.freeze({
   introMs: 1550,
-  blisterPingpongMs: 1882, // Device-independent opening clock
+  blisterPingpongMs: 1799, // Device-independent opening clock
   blisterOneShotMs: 700, // Accelerate after silhouette exits
   blisterRuptureImpactMs: 430, // Synced to frame 7
   rotateGuideMs: 3000,

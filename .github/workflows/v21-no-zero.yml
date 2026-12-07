@@ -1,0 +1,39 @@
+name: Remove zero compression frame from V21 fallback
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v21-no-zero.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip -q install Pillow
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import json,re
+          m=Path('assets/motion')
+          frames=[]; ds=[]
+          with Image.open(m/'blister_v21_pingpong.webp') as im:
+              assert im.n_frames==38
+              for i in range(1,38):
+                  im.seek(i); im.load()
+                  frames.append(im.convert('RGB')); ds.append(im.info['duration'])
+          assert sum(ds)==1799
+          frames[0].save(m/'blister_v21_pingpong_nozero.webp',save_all=True,append_images=frames[1:],duration=ds,loop=0,lossless=True)
+          frames[0].save(m/'blister_v21_pingpong_nozero_first.png')
+          c=Path('asset-config.js'); s=c.read_text()
+          s=s.replace('blister_v21_pingpong.webp?v=v21','blister_v21_pingpong_nozero.webp?v=v21-nozero')
+          c.write_text(s)
+          h=Path('index.html'); h.write_text(h.read_text().replace('asset-config.js?v=v21-nozero','asset-config.js?v=v21-nozero-final'))
+          p=m/'motion-metadata.json'; d=json.loads(p.read_text()); d['blister_v21_pingpong_nozero']={'frames':37,'duration_ms':1799,'size':[540,1080],'loop':0,'delays_ms':ds}; p.write_text(json.dumps(d))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/motion asset-config.js index.html
+          git commit -m 'Remove zero frame from V21 fallback animation'
+          git push origin HEAD:main
