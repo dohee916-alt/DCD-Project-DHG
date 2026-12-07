@@ -1,0 +1,119 @@
+name: Install V8 WebP motion
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/install-v8-webp.yml']
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify uploaded assets and retime without changing pixels
+        run: |
+          python3 -m pip -q install Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import hashlib, json, re, struct
+          m=Path('assets/motion')
+          loop=Path('blister_v8_pingpong.webp')
+          burst=m/'blister_v8_rupture.webp'
+          def blob(p):
+              b=p.read_bytes()
+              return hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()
+          assert blob(loop)=='74ff4bb75d024ba9bcf7ff50f8dcc28284bd4940'
+          assert blob(burst)=='596ab315a51fc27b219a3e950602a8a0d5f3ef25'
+          dest=m/loop.name
+          loop.rename(dest)
+          def inspect(p):
+              hashes=[]; delays=[]
+              with Image.open(p) as im:
+                  size=im.size
+                  repeat=im.info.get('loop')
+                  for i in range(im.n_frames):
+                      im.seek(i); im.load()
+                      delays.append(im.info['duration'])
+                      hashes.append(hashlib.sha256(im.convert('RGBA').tobytes()).digest())
+              return size,repeat,delays,hashes
+          old=m/'blister_3_to_5_1_23_pingpong.gif'
+          _,_,od,_=inspect(old)
+          print('Previous loop timing:',od)
+          assert sum(od)==2500
+          # Transfer the existing forward timing curve by cumulative interpolation.
+          cut=min(range(1,len(od)),key=lambda i:abs(sum(od[:i])-1240))
+          def resample(ds,n,total):
+              cum=[0]
+              for d in ds: cum.append(cum[-1]+d)
+              edges=[]
+              for i in range(n+1):
+                  pos=i*len(ds)/n
+                  k=min(int(pos),len(ds)-1)
+                  edges.append(round((cum[k]+(pos-k)*ds[k])*total/cum[-1]))
+              return [b-a for a,b in zip(edges,edges[1:])]
+          forward=resample(od[:cut],21,1240)
+          reverse=resample(od[cut:],19,1260)
+          ld=forward+reverse
+          # First visible tear is frame 7 (0-indexed). Keep impact at 680ms;
+          # accelerate progressively through the five subsequent falling frames.
+          bd=[150,135,115,100,80,60,40,100,70,45,25,20,130]
+          assert sum(bd[:7])==680 and sum(bd)==1070
+          def retime(p,ds,repeat):
+              size,oldrepeat,oldtimes,hashes=inspect(p)
+              assert size==(864,1728) and len(oldtimes)==len(ds) and oldrepeat==repeat
+              b=bytearray(p.read_bytes())
+              assert b[:4]==b'RIFF' and b[8:12]==b'WEBP'
+              pos=12; frames=[]; anim=0
+              while pos+8<=len(b):
+                  kind=b[pos:pos+4]; n=int.from_bytes(b[pos+4:pos+8],'little')
+                  assert pos+8+n<=len(b)
+                  if kind==b'ANMF': frames.append(pos+8+12)
+                  if kind==b'ANIM':
+                      anim+=1
+                      b[pos+12:pos+14]=repeat.to_bytes(2,'little')
+                  pos+=8+n+(n&1)
+              assert pos==len(b) and anim==1 and len(frames)==len(ds)
+              for off,d in zip(frames,ds):
+                  assert 11<=d<16777216
+                  b[off:off+3]=d.to_bytes(3,'little')
+              p.write_bytes(b)
+              assert inspect(p)==(size,repeat,ds,hashes)
+              print(p,ds,sum(ds),'pixels identical')
+          retime(dest,ld,0)
+          retime(burst,bd,1)
+          for p,stem,last in [(dest,'blister_v8_pingpong',False),(burst,'blister_v8_rupture',True)]:
+              with Image.open(p) as im:
+                  im.seek(0); im.convert('RGBA').save(m/(stem+'_first.png'))
+                  if last:
+                      im.seek(im.n_frames-1); im.convert('RGBA').save(m/(stem+'_last.png'))
+          c=Path('asset-config.js'); s=c.read_text()
+          mapping={'blisterPingpong':'blister_v8_pingpong.webp','blisterPingpongFirst':'blister_v8_pingpong_first.png','blisterOneShot':'blister_v8_rupture.webp','blisterOneShotFirst':'blister_v8_rupture_first.png','blisterOneShotLast':'blister_v8_rupture_last.png','openingLastFrame':'blister_v8_rupture_last.png'}
+          for key,name in mapping.items():
+              s,n=re.subn(r'('+key+r': ")[^"]+(")',lambda a:a[1]+'assets/motion/'+name+'?v=v8-webp-20261207'+a[2],s)
+              assert n==1,key
+          s,n=re.subn(r'blisterOneShotMs: *\d+,[^\n]*','blisterOneShotMs: 1070, // V8 accelerated fall; impact at 680ms',s); assert n==1
+          s,n=re.subn(r'blisterPingpongMs: *\d+,[^\n]*','blisterPingpongMs: 2500, // Original timing curve, 40 WebP frames',s); assert n==1
+          c.write_text(s)
+          a=Path('app.js'); s=a.read_text()
+          assert s.count("type:'image/gif'")==1
+          a.write_text(s.replace("type:'image/gif'","type:'image/webp'"))
+          h=Path('index.html'); s=h.read_text()
+          s,n=re.subn(r'assets/motion/blister_3_to_5_1_23_pingpong_first\.png\?v=[^"]+','assets/motion/blister_v8_pingpong_first.png?v=v8-webp-20261207',s); assert n==1
+          for name in ['asset-config.js','app.js']:
+              s,n=re.subn(re.escape(name)+r'\?v=[^"]+',name+'?v=v8-webp-20261207',s); assert n==1
+          h.write_text(s)
+          p=m/'motion-metadata.json'; data=json.loads(p.read_text())
+          data['blister_v8_pingpong']={'frames':40,'duration_ms':2500,'size':[864,1728],'loop':0,'delays_ms':ld}
+          data['blister_v8_rupture']={'frames':13,'duration_ms':1070,'size':[864,1728],'loop':1,'impact_ms':680,'delays_ms':bd}
+          p.write_text(json.dumps(data))
+          PY
+          node --check app.js
+          node --check asset-config.js
+      - name: Commit verified V8 motion and references together
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- blister_v8_pingpong.webp assets/motion asset-config.js app.js index.html
+          git commit -m 'Install V8 WebP motion, preserve squeeze timing and accelerate fall'
+          git push origin HEAD:main
