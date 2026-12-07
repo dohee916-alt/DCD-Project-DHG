@@ -329,13 +329,14 @@ function figmaGlassText(kind,x,y,w,h,base,glass){
     +'<canvas class="lay poster-glass-canvas" data-figma-glass="'+kind+'" data-w="'+w+'" data-h="'+h+'" '+box(0,0,w,h)+' aria-hidden="true"></canvas></div>';
 }
 function posterWords(){const words=[['poster-the.svg',147.828,354.73,131,67],['poster-brand.svg',109.344,422.73,212,67],['poster-new.svg',143.188,492.73,147,67],['poster-glp.svg',123.235,561.962,181,68]];return words.map(([file,x,y,w,h])=>img('assets/figma-current/hd/'+file,x,y,w,h,'poster-word')).join('');}
-// Figma frame 984:115: GIF image box is x=-16,y=0,467x934 in 428x926.
+// Figma 1443:100: frame (-53,-41,506,1012); image fill offset (5.08%,2.54%), scale 94.92%.
+// Apply the effective image geometry rather than stretching the raw GIF to the outer frame.
 function blisterMotionLayer(source,mode,still){
   // Keep the SAME approved first frame visible behind the GIF until it
   // finishes loading: never fall back to the old poster/alternate images.
-  const fallback=still?img(still,-53,-41,506,1012,'opening-blister-still'):'';
+  const fallback=still?img(still,-27.2952,-15.2952,480.2952,960.5904,'opening-blister-still'):'';
   const cls=(still?'opening-blister-motion opening-blister-awaiting ':'opening-blister-still ')+'opening-blister-'+mode;
-  return fallback+img(source,-53,-41,506,1012,cls);
+  return fallback+img(source,-27.2952,-15.2952,480.2952,960.5904,cls);
 }
 // Figma 03_MOBILE_WEB: Reel0 and Reel1 use one Instagram 2026 chrome layout.
 function reelChromeMarkup(reel){
