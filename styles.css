@@ -2470,5 +2470,5 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 #stage .opening-sound-gate::before{background-color:#ffc2a7;background-image:linear-gradient(161.78deg,#ffe1dc 0%,rgba(255,131,85,.7) 53.8462%,#ffe0dc 100%);}
 
 /* Optical alignment: center both checkbox states on the actual text glyphs, not the line box. */
-#stage .new-options label > input[type="checkbox"],
-#stage .new-options label > .new-checked-asset{translate:0 -1.25px;}
+#stage .new-options label > span{position:relative;display:block;font:400 12px/24px "Source Sans 3",sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;translate:0 var(--label-align-y,0px);}
+#stage .new-options .label-baseline-probe{display:inline-block;width:0;height:0;line-height:0;vertical-align:baseline;padding:0;border:0;margin:0;pointer-events:none;}

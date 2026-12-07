@@ -1532,6 +1532,26 @@ function openArPack(){
   setPage('arOpen','opening');
   morphArBlister();
 }
+// Match the actual glyph bounds of the loaded font to the original checkbox center.
+// Measure in native layout coordinates, independent of stage rotation and zoom.
+const prescriptionTextMeasure=document.createElement('canvas').getContext('2d');
+function alignPrescriptionLabels(){
+ if(!prescriptionTextMeasure)return;
+ for(const label of stage.querySelectorAll('.new-options label')){
+   const span=label.querySelector(':scope > span'),box=label.querySelector('input');
+   if(!span||!box)continue;
+   let probe=span.querySelector('.label-baseline-probe');
+   if(!probe){probe=document.createElement('i');probe.className='label-baseline-probe';probe.setAttribute('aria-hidden','true');span.appendChild(probe);}
+   const f=getComputedStyle(span);
+   prescriptionTextMeasure.font=f.fontWeight+' '+f.fontSize+' '+f.fontFamily;
+   const m=prescriptionTextMeasure.measureText(span.textContent);
+   if(!Number.isFinite(m.actualBoundingBoxAscent)||!Number.isFinite(m.actualBoundingBoxDescent))continue;
+   const center=box.offsetTop+box.offsetHeight/2;
+   const glyphCenter=span.offsetTop+probe.offsetTop+(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2;
+   span.style.setProperty('--label-align-y',(center-glyphCenter).toFixed(3)+'px');
+ }
+}
+document.fonts?.addEventListener('loadingdone',alignPrescriptionLabels);
 function render(){
  fit();stage.className='stage page-'+s.page+' phase-'+s.phase;
  stage.dataset.mobileLandscape=String(mobilePortraitLandscape());
@@ -1546,7 +1566,7 @@ function render(){
 }else if(s.page==='workbench'){warmPackingAssets();h=workbenchMarkup();}else if(['08a','08b','09','10','11'].includes(s.page))h=packingMarkup();else if(['12','13','14','14done','15','16'].includes(s.page))h=newPrescriptionMarkup();else if(['ar','arOpen','arFace'].includes(s.page))h=arMarkup();
 stage.innerHTML=mobilePortraitLandscape()
  ?'<div class="rotate-preview"><div class="scene-content">'+h+'</div></div>'
- :(dimensions()[0]===874?'<div class="scene-content">'+h+'</div>':h);if(['reel0','00','01','02'].includes(s.page)&&window.DCDFigmaGlass)window.DCDFigmaGlass.render(stage);drawFigures();startNewTickers();const packHand=stage.querySelector('.pack-guide-hand');
+ :(dimensions()[0]===874?'<div class="scene-content">'+h+'</div>':h);alignPrescriptionLabels();if(['12','13'].includes(s.page))document.fonts?.ready.then(alignPrescriptionLabels);if(['reel0','00','01','02'].includes(s.page)&&window.DCDFigmaGlass)window.DCDFigmaGlass.render(stage);drawFigures();startNewTickers();const packHand=stage.querySelector('.pack-guide-hand');
 if(packHand){
   // The workbench re-renders after injections; keep the animation clock
   // independent of each newly created DOM image.
