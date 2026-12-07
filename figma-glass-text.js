@@ -9,7 +9,7 @@
   const blueprints={
     come:{src:'assets/figma-current/hd/poster-cta.svg',base:'assets/figma-current/hd/poster-cta-base.svg',color:[255,255,255],fill:.28},
     easiest:{src:'assets/figma-current/hd/poster-tagline.svg',base:'assets/figma-current/hd/poster-tagline-base.svg',color:[228,107,62],fill:.328},
-    engraving:{src:'assets/figma-current/hd/opening-engraving-glass.svg',base:'assets/figma-current/hd/opening-engraving-base.svg',color:[228,107,62],fill:1-(1-.5)*(1-.7*.2)}
+    engraving:{src:'assets/figma-current/hd/opening-engraving-glass.svg',base:'assets/figma-current/hd/opening-engraving-base.svg',color:[228,107,62],fill:1-(1-.2)*(1-.4*.2),layerOpacity:.4,baseOpacity:.2,glassFill:.2}
   };
   const maskCache=new Map();
   function load(url){
