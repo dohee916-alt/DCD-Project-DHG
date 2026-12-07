@@ -368,7 +368,7 @@ function reelStackMarkup(){
  '<div class="reel-comment-footer" aria-hidden="true"><div class="reel-comment-pill">Add a comment...</div></div>';
 }
 function openingEngraving(){
-  return '<div class="lay opening-engraving" '+box(27,151,368,48)+' aria-hidden="true"><span class="opening-engraving-base">EASIEST CUT<br>FOR YOUR DIET</span><span class="opening-engraving-glass">EASIEST CUT<br>FOR YOUR DIET</span></div>';
+  return '<div class="lay opening-engraving" '+box(30,151,368,48)+' aria-hidden="true"><span class="opening-engraving-base">EASIEST CUT<br>FOR YOUR DIET</span><span class="opening-engraving-glass">EASIEST CUT<br>FOR YOUR DIET</span></div>';
 }
 function introMarkup(p){
   if(p==='00')return blisterMotionLayer(A.blisterPingpong,'loop',A.blisterPingpongFirst)+
@@ -390,7 +390,7 @@ function introMarkup(p){
     h+='<button class="full-hit" data-action="enter" aria-label="Visit website"></button>';
     if(!openingSoundEnabled)h+='<button type="button" class="opening-sound-gate" data-action="enableSound" aria-label="Enable sound on the opening advertisement"><img class="opening-sound-figma-asset" src="assets/figma-current/hd/web00-enable-sound-figma.svg" draggable="false" alt="ENABLE SOUND"></button>';
   }else if(s.phase==='guide'){
-    h+=text('PULL THE STRINGS APART',33,826,376,96,'doto guide-blink guide-copy');
+    h+=text('PULL THE STRINGS APART',26,826,376,96,'doto guide-blink guide-copy');
     // Figma 여기확인1: visible bounding boxes, with mirrored upper hand.
     h+=img(A.gestureHand,18,405,142,161,'gesture gesture-upper');
     h+=img(A.gestureHand,250,556,141,161,'gesture gesture-lower');
@@ -403,7 +403,7 @@ function resultMarkup(){
   return blisterMotionLayer(A.blisterOneShotLast,'last')+
     '<div class="poster-gradient poster-gradient-a"></div><div class="poster-gradient poster-gradient-b"></div><div class="poster-gradient poster-gradient-c"></div><div class="poster-gradient poster-gradient-d"></div>'+
     openingEngraving()+
-    text('CLICK THE PACK TO START',33,826,376,96,'doto guide-blink poster-click-guide')+
+    text('CLICK THE PACK TO START',26,826,376,96,'doto guide-blink poster-click-guide')+
     '<button class="full-hit" data-action="start" aria-label="Start"></button>';
 }
 function workbenchMarkup(showTutorial=true){let f=s.figures[s.active],h=img(A.workbenchBackground,52,0,874,428,'bg')+img(A.workbenchTray,308,39,237,355,'tray');let packInside=img(A.workbenchPack,0,0,337,224,'pack pack-image pack-clear-back workbench-native-export');for(let i=0;i<4;i++)if(s.figures[i].packed){let q=packSlots[i];packInside+=horizontalFigure(i,q[0]-packRect[0],q[1]-packRect[1],q[2],q[3],'packed-figure');}h+=group(...packRect,'pack-assembly workbench-pack',packInside);h+=img(A.purpleBottle,90,45,107,82,'bottle')+img(A.orangeBottle,88,141,110,85,'bottle');if(!s.used.purple&&s.loaded!=='purple')h+=text('GAIN<br>WEIGHT',197,79,100,44,'bottle-label bottle-label-purple');if(!s.used.orange&&s.loaded!=='orange')h+=text('LOOSE<br>WEIGHT',197,162,100,44,'bottle-label bottle-label-orange');

@@ -2397,7 +2397,11 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
    CSS directional edge lighting approximates Figma's proprietary Glass shader without per-frame canvas work. */
 #stage .opening-engraving{z-index:5;pointer-events:none;overflow:visible;font:700 24px/24px "Source Sans 3",sans-serif;letter-spacing:0;text-align:center;color:#e46b3e;}
 #stage .opening-engraving span{position:absolute;inset:0;display:block;white-space:nowrap;}
-#stage .opening-engraving-base{opacity:.5;}
-#stage .opening-engraving-glass{opacity:.7;color:rgba(228,107,62,.2);text-shadow:-.65px -.65px .3px rgba(163,65,32,.8),.65px .65px .4px rgba(255,229,205,.8);}
+#stage .opening-engraving-base{opacity:.5;color:#e46b3e;font-weight:400;}
+#stage .opening-engraving-glass{opacity:.7;font-weight:400;color:rgba(228,107,62,.2);text-shadow:-.4px -.4px .15px rgba(166,68,36,.52),.45px .45px .2px rgba(255,239,219,.88);}
 #stage .reel-screen-one .opening-engraving{z-index:5;}
 #stage.page-01 .guide-copy,#stage .poster-click-guide{font-size:16px!important;line-height:28px!important;font-weight:900!important;color:#f9f6f2!important;}
+
+/* Align actual text centers to 214px and retain the Figma 24px line grid. */
+#stage .opening-engraving{font-weight:400!important;text-align:center!important;}
+#stage.page-01 .guide-copy,#stage .poster-click-guide{text-align:center!important;}
