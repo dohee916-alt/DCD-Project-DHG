@@ -1,0 +1,54 @@
+name: Activate V11 metal foil rupture
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/install-v11-metal.yml']
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip -q install Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import hashlib,json,re
+          m=Path('assets/motion')
+          stem='blister_v11_metal_rupture'
+          p=m/(stem+'.webp')
+          raw=p.read_bytes()
+          assert hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest()=='bcad727bce269a6efcd17d88465854a660a14b44'
+          with Image.open(p) as im:
+              assert im.n_frames==13 and im.size==(864,1728)
+              loop=im.info.get('loop')
+              frames=[]; ds=[]
+              for i in range(im.n_frames):
+                  im.seek(i); im.load()
+                  ds.append(im.info['duration'])
+                  frames.append(im.convert('RGBA'))
+              assert sum(ds)==750 and sum(ds[:7])==420 and loop==1,(ds,loop)
+              frames[0].save(m/(stem+'_first.png'))
+              frames[-1].save(m/(stem+'_last.png'))
+          c=Path('asset-config.js'); s=c.read_text()
+          mapping={'blisterOneShot':stem+'.webp','blisterOneShotFirst':stem+'_first.png','blisterOneShotLast':stem+'_last.png','openingLastFrame':stem+'_last.png'}
+          for key,name in mapping.items():
+              s,n=re.subn(r'('+key+r': ")[^"]+(")',lambda a:a[1]+'assets/motion/'+name+'?v=v11-metal'+a[2],s); assert n==1,key
+          assert re.search(r'blisterOneShotMs: *750',s) and re.search(r'blisterRuptureImpactMs: *420',s)
+          c.write_text(s)
+          h=Path('index.html'); s=h.read_text()
+          s,n=re.subn(r'asset-config\.js\?v=[^"]+','asset-config.js?v=v11-metal',s); assert n==1
+          h.write_text(s)
+          meta=m/'motion-metadata.json'; d=json.loads(meta.read_text())
+          d[stem]={'frames':13,'duration_ms':sum(ds),'size':[864,1728],'loop':loop,'impact_ms':420,'delays_ms':ds}
+          meta.write_text(json.dumps(d))
+          print('Verified V11:',ds)
+          PY
+          node --check asset-config.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/motion/blister_v11_metal_rupture_first.png assets/motion/blister_v11_metal_rupture_last.png assets/motion/motion-metadata.json asset-config.js index.html
+          git commit -m 'Activate V11 metal foil rupture and matched stills'
+          git push origin HEAD:main
