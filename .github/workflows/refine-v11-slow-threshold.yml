@@ -1,0 +1,63 @@
+name: Refine V11 slower progressive tear threshold
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/refine-v11-slow-threshold.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip -q install Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import hashlib,json,re
+          m=Path('assets/motion')
+          src=m/'blister_v11_metal_rupture_impact.webp'
+          stem='blister_v11_metal_rupture_slow_threshold'
+          dst=m/(stem+'.webp')
+          def inspect(p):
+              with Image.open(p) as im:
+                  ds=[]; hashes=[]
+                  for i in range(im.n_frames):
+                      im.seek(i); im.load()
+                      ds.append(im.info['duration'])
+                      hashes.append(hashlib.sha256(im.convert('RGBA').tobytes()).hexdigest())
+                  return ds,hashes,im.size,im.info['loop']
+          old,hashes,size,loop=inspect(src)
+          assert old==[90,80,70,60,60,45,25,45,105,70,20,15,15]
+          ds=[90,80,85,100,125,115,90,35,65,40,20,15,15]
+          impact=sum(ds[:7]); total=sum(ds)
+          assert impact==685 and total==875
+          b=bytearray(src.read_bytes()); pos=12; offsets=[]
+          while pos+8<=len(b):
+              n=int.from_bytes(b[pos+4:pos+8],'little')
+              if b[pos:pos+4]==b'ANMF': offsets.append(pos+20)
+              pos+=8+n+(n&1)
+          assert pos==len(b) and len(offsets)==len(ds)
+          for off,d in zip(offsets,ds): b[off:off+3]=d.to_bytes(3,'little')
+          dst.write_bytes(b)
+          assert inspect(dst)==(ds,hashes,size,loop)
+          c=Path('asset-config.js'); s=c.read_text()
+          for key,value in [('blisterOneShotMs',total),('blisterRuptureImpactMs',impact)]:
+              s,n=re.subn(r'('+key+r': *)\d+',lambda a:a[1]+str(value),s); assert n==1
+          s,n=re.subn(r'(blisterOneShot: ")[^"]+(")',lambda a:a[1]+'assets/motion/'+stem+'.webp?v=v11-slow-threshold'+a[2],s); assert n==1
+          c.write_text(s)
+          h=Path('index.html'); s=h.read_text()
+          s,n=re.subn(r'asset-config\.js\?v=[^"]+','asset-config.js?v=v11-slow-threshold',s); assert n==1
+          h.write_text(s)
+          meta=m/'motion-metadata.json'; d=json.loads(meta.read_text())
+          d[stem]={'frames':13,'duration_ms':total,'size':list(size),'loop':loop,'impact_ms':impact,'delays_ms':ds}
+          meta.write_text(json.dumps(d))
+          PY
+          node --check app.js
+          node --check asset-config.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/motion/blister_v11_metal_rupture_slow_threshold.webp assets/motion/motion-metadata.json asset-config.js index.html
+          git commit -m 'Extend gradual tear buildup before rapid rupture and fall'
+          git push origin HEAD:main
