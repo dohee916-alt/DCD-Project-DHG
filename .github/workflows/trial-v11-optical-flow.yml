@@ -1,0 +1,90 @@
+name: Trial V11 optical flow interpolation
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/trial-v11-optical-flow.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip -q install Pillow numpy opencv-python-headless
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np,cv2,json,re
+          m=Path('assets/motion')
+          src=m/'blister_v11_metal_rupture_impact.webp'
+          stem='blister_v11_metal_rupture_flow_trial'
+          dst=m/(stem+'.webp')
+          with Image.open(src) as im:
+              size=im.size; loop=im.info['loop']
+              original=[]
+              for i in range(im.n_frames):
+                  im.seek(i); original.append(np.array(im.convert('RGBA')))
+          assert len(original)==13 and size==(864,1728)
+          timing=[100,130,160,180,180,140,65,75,65,40,20,15,15]
+          w,h=size
+          x,y=np.meshgrid(np.arange(w,dtype=np.float32),np.arange(h,dtype=np.float32))
+          def interp(a,b,ts):
+              # Bidirectional dense motion; preserve original samples and avoid
+              # interpolating across the actual rupture/disocclusion.
+              ga=cv2.cvtColor(a,cv2.COLOR_RGBA2GRAY)
+              gb=cv2.cvtColor(b,cv2.COLOR_RGBA2GRAY)
+              flow=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+              flow.setUseSpatialPropagation(True)
+              f=flow.calc(ga,gb,None)
+              g=flow.calc(gb,ga,None)
+              def warp(z,v,t):
+                  return cv2.remap(z,x-t*v[:,:,0],y-t*v[:,:,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+              for t in ts:
+                  aa=warp(a,f,t); bb=warp(b,g,1-t)
+                  # Warp first, blend only aligned samples; no raw crossfade.
+                  yield cv2.addWeighted(aa,1-t,bb,t,0)
+          frames=[]; delays=[]; anchors=[]
+          for i,d in enumerate(timing):
+              n=max(1,round(d/33)) if i<6 else 1
+              anchors.append(len(frames))
+              frames.append(Image.fromarray(original[i]))
+              if n>1:
+                  frames.extend(Image.fromarray(z) for z in interp(original[i],original[i+1],[j/n for j in range(1,n)]))
+              delays.extend([d//n+(j<d%n) for j in range(n)])
+          impact=sum(timing[:7]); total=sum(timing)
+          assert len(frames)==len(delays) and sum(delays)==total
+          frames[0].save(dst,save_all=True,append_images=frames[1:],duration=delays,loop=loop,lossless=True,method=4,exact=True)
+          with Image.open(dst) as check:
+              assert check.n_frames==len(frames) and check.size==size
+              for i,k in enumerate(anchors):
+                  check.seek(k)
+                  actual=np.array(check.convert('RGBA'))
+                  # RGB of fully transparent pixels is immaterial.
+                  expected=original[i]
+                  assert np.array_equal(actual[:,:,3],expected[:,:,3])
+                  assert np.array_equal(actual[expected[:,:,3]>0],expected[expected[:,:,3]>0])
+              actual_delays=[]
+              for i in range(check.n_frames):
+                  check.seek(i); check.load(); actual_delays.append(check.info['duration'])
+              assert actual_delays==delays
+          c=Path('asset-config.js'); s=c.read_text()
+          for key,value in [('blisterOneShotMs',total),('blisterRuptureImpactMs',impact)]:
+              s,n=re.subn(r'('+key+r': *)\d+',lambda a:a[1]+str(value),s); assert n==1
+          s,n=re.subn(r'(blisterOneShot: ")[^"]+(")',lambda a:a[1]+'assets/motion/'+stem+'.webp?v=v11-flow-trial'+a[2],s); assert n==1
+          c.write_text(s)
+          p=Path('index.html'); s=p.read_text()
+          s,n=re.subn(r'asset-config\.js\?v=[^"]+','asset-config.js?v=v11-flow-trial',s); assert n==1
+          p.write_text(s)
+          meta=m/'motion-metadata.json'; d=json.loads(meta.read_text())
+          d[stem]={'frames':len(frames),'duration_ms':total,'size':list(size),'loop':loop,'impact_ms':impact,'delays_ms':delays,'original_frame_indices':anchors,'method':'bidirectional DIS optical flow; original rupture frames preserved','rollback':'blister_v11_metal_rupture_impact.webp'}
+          meta.write_text(json.dumps(d))
+          print('Trial:',len(frames),'frames',total,'ms; original frame pixels verified; bytes',dst.stat().st_size)
+          PY
+          node --check app.js
+          node --check asset-config.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/motion/blister_v11_metal_rupture_flow_trial.webp assets/motion/motion-metadata.json asset-config.js index.html
+          git commit -m 'Trial offline optical-flow interpolation before rupture'
+          git push origin HEAD:main
