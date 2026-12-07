@@ -1,0 +1,48 @@
+name: Assemble verified dome GIFs
+on:
+  push:
+    branches: [update/dome-motion-20261207]
+    paths: ['.github/workflows/assemble-dome-20261207.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble and verify all five original assets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, hashlib
+          root=Path('.github/dcd-dome-transfer')
+          out=Path('assets/motion')
+          jobs=[
+            ('one-shot','blister_3_to_5_one_shot.gif',10,4542937,'1de578861e298375ca0f2f4088d4ee1e49d75790'),
+            ('pingpong','blister_3_to_5_1_23_pingpong.gif',12,5630069,'9eb2c983f94f35c2fe96c5227665d237fc96ae59')]
+          def blob_hash(b):
+              return hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()
+          for folder,name,count,size,expected in jobs:
+              parts=sorted((root/folder).glob('part-*.b64'))
+              assert [p.name for p in parts]==[f'part-{i:03}.b64' for i in range(count)]
+              data=base64.b64decode(''.join(p.read_text().strip() for p in parts),validate=True)
+              assert len(data)==size and blob_hash(data)==expected, (name,len(data),blob_hash(data))
+              (out/name).write_bytes(data)
+              print(name,len(data),blob_hash(data))
+          for name,size,expected in [
+            ('blister_3_to_5_one_shot_last.png',365218,'55e981a6b8856267f5a29741a8140399989d4b73'),
+            ('blister_3_to_5_1_23_pingpong_first.png',432463,'ab698b081eaeff24d809c14ac1de68aa3563892e'),
+            ('blister_3_to_5_one_shot_first.png',488563,'a61955cee9a8d8e3f4aa3f3eee237b9019880ae0')]:
+              data=(out/name).read_bytes()
+              assert len(data)==size and blob_hash(data)==expected, name
+              print(name,len(data),blob_hash(data))
+          PY
+      - name: Commit exact assets and remove transfer files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/motion/blister_3_to_5_one_shot.gif assets/motion/blister_3_to_5_1_23_pingpong.gif
+          git rm -r .github/dcd-dome-transfer
+          git rm .github/workflows/assemble-dome-20261207.yml
+          git commit -m 'Install byte-exact December 7 dome motion GIFs'
+          git push origin HEAD:update/dome-motion-20261207
