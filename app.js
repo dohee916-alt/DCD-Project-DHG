@@ -1053,12 +1053,70 @@ async function morphArBlister(){
     // Do not animate a different set of images or silently skip to a fall.
   }
 }
-function stopArCamera(){window.DCD_AR_FLOW?.stop();if(arCameraStream){arCameraStream.getTracks().forEach(track=>track.stop());arCameraStream=null;}arCameraReady=false;}
+// Tablet only: normalize the camera BEFORE the shared display / inference video.
+// A single portrait stream keeps matte, landmarks, warp and hand tracking aligned.
+let tabletCamera=null;
+function stopTabletCamera(){
+ const p=tabletCamera;tabletCamera=null;if(!p)return;
+ cancelAnimationFrame(p.raf);clearTimeout(p.timeout);
+ p.stream?.getTracks().forEach(t=>t.stop());
+ p.source.pause();p.source.srcObject=null;p.source.remove();
+}
+function tabletCameraStream(raw){
+ if(!tabletDevice())return raw;
+ if(tabletCamera?.raw===raw)return tabletCamera.stream;
+ stopTabletCamera();
+ const canvas=document.createElement('canvas');
+ if(typeof canvas.captureStream!=='function')return raw;
+ const ctx=canvas.getContext('2d',{alpha:false});
+ if(!ctx)return raw;
+ canvas.width=720;canvas.height=1280;
+ const source=document.createElement('video');
+ source.muted=true;source.autoplay=true;source.playsInline=true;
+ source.setAttribute('playsinline','');source.setAttribute('aria-hidden','true');
+ source.style.cssText='position:fixed;left:-8px;top:-8px;width:1px;height:1px;opacity:.001;pointer-events:none';
+ document.body.appendChild(source);source.srcObject=raw;
+ let stream;
+ try{stream=canvas.captureStream(30);}catch(error){source.srcObject=null;source.remove();return raw;}
+ const p={raw,stream,source,raf:0,timeout:0,painted:false};
+ tabletCamera=p;
+ const fallback=()=>{
+   if(tabletCamera!==p)return;
+   const video=stage.querySelector('.ar-camera-video');
+   if(video&&video.srcObject===stream){video.srcObject=raw;video.play().catch(()=>{});}
+   stopTabletCamera();
+ };
+ const draw=()=>{
+   if(tabletCamera!==p)return;
+   p.raf=requestAnimationFrame(draw);
+   if(source.readyState<2||!source.videoWidth||!source.videoHeight)return;
+   const w=source.videoWidth,h=source.videoHeight;
+   // The stage is -90 degrees under landscape lock. Rotate a landscape
+   // capture +90 degrees in its portrait-local coordinates, not the UI.
+   // A native portrait capture is already normalized; never rotate twice.
+   const turn=w>h;
+   const cw=turn?h:w,ch=turn?w:h;
+   const factor=Math.min(1,1280/Math.max(cw,ch));
+   const tw=Math.max(2,Math.round(cw*factor/2)*2),th=Math.max(2,Math.round(ch*factor/2)*2);
+   if(canvas.width!==tw||canvas.height!==th){canvas.width=tw;canvas.height=th;}
+   ctx.setTransform(1,0,0,1,0,0);
+   ctx.translate(tw/2,th/2);
+   if(turn)ctx.rotate(Math.PI/2);
+   ctx.drawImage(source,-(turn?th:tw)/2,-(turn?tw:th)/2,turn?th:tw,turn?tw:th);
+   p.painted=true;
+ };
+ p.timeout=setTimeout(()=>{const v=stage.querySelector('.ar-camera-video');if(!p.painted||(v&&v.srcObject===stream&&v.readyState<2))fallback();},2500);
+ source.play().catch(()=>fallback());
+ draw();
+ return stream;
+}
+function stopArCamera(){window.DCD_AR_FLOW?.stop();stopTabletCamera();if(arCameraStream){arCameraStream.getTracks().forEach(track=>track.stop());arCameraStream=null;}arCameraReady=false;}
 window.addEventListener('pagehide',stopArCamera);
 function attachArCamera(){
  const video=stage.querySelector('.ar-camera-video');
  if(!video||!arCameraStream||s.page!=='arFace')return;
- if(video.srcObject!==arCameraStream)video.srcObject=arCameraStream;
+ const input=tabletCameraStream(arCameraStream);
+ if(video.srcObject!==input)video.srcObject=input;
  // Do not gate MediaPipe startup behind the play() Promise. Some mobile
  // browsers delay its resolution even with a live, granted camera stream;
  // the old code then showed POSITION YOUR FACE HERE forever.
@@ -1085,7 +1143,7 @@ async function askArCamera(){
   if(arCameraRequest)return arCameraRequest;
   arCameraRequest=(async()=>{
     try{
-      const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}});
+      const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'user'},width:{ideal:tabletDevice()?720:1280},height:{ideal:tabletDevice()?1280:720},frameRate:{ideal:30,max:30}}});
       if(!['ar','arOpen','arFace'].includes(s.page)){
         stream.getTracks().forEach(t=>t.stop());
         return;
