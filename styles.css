@@ -2413,3 +2413,8 @@ html,body,#viewport,#stage,#stage *{-webkit-tap-highlight-color:transparent;}
 
 /* New Figma title exports already contain their 20% layer opacity. */
 #stage .opening-title-figma{z-index:5;opacity:1;object-fit:contain;pointer-events:none;}
+
+/* All four title glyphs occupy one stable compositing layer above the imported Reel PNG and below interactive chrome. */
+#stage .opening-title-stack{position:absolute;inset:0;z-index:10;pointer-events:none;isolation:isolate;opacity:1;visibility:visible;animation:none;}
+#stage .opening-title-stack .opening-title-figma{z-index:0!important;opacity:1!important;visibility:visible!important;display:block!important;animation:none!important;transform:none!important;}
+#stage .opening-title-stack .opening-title-figma{backface-visibility:hidden;-webkit-backface-visibility:hidden;}

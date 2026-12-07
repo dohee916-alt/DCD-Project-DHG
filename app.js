@@ -328,7 +328,7 @@ function figmaGlassText(kind,x,y,w,h,base,glass){
     +img(glass,0,0,w,h,'poster-glass-original')
     +'<canvas class="lay poster-glass-canvas" data-figma-glass="'+kind+'" data-w="'+w+'" data-h="'+h+'" '+box(0,0,w,h)+' aria-hidden="true"></canvas></div>';
 }
-function posterWords(){const words=[['opening-title-the.svg',147.828,318.73,131,67],['opening-title-brand.svg',109.344,386.73,212,67],['opening-title-new.svg',143.188,456.73,147,67],['opening-title-glp.svg',123.235,525.962,181,68]];return words.map(([file,x,y,w,h])=>img('assets/figma-current/hd/'+file,x,y,w,h,'opening-title-figma')).join('');}
+function posterWords(){const words=[['opening-title-the.svg',147.828,318.73,131,67],['opening-title-brand.svg',109.344,386.73,212,67],['opening-title-new.svg',143.188,456.73,147,67],['opening-title-glp.svg',123.235,525.962,181,68]];return '<div class="opening-title-stack" aria-hidden="true">'+words.map(([file,x,y,w,h])=>img('assets/figma-current/hd/'+file,x,y,w,h,'opening-title-figma')).join('')+'</div>';}
 // Figma 1443:100: frame (-53,-41,506,1012); image fill offset (5.08%,2.54%), scale 94.92%.
 // Apply the effective image geometry rather than stretching the raw GIF to the outer frame.
 function blisterMotionLayer(source,mode,still){
