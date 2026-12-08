@@ -762,7 +762,7 @@ function handBackFacing(h,world,aspect){
  const clearlyPalm=estimates.some(v=>v.facing>.35&&v.mean<-.10)
    &&!estimates.some(v=>v.facing>.20&&v.mean>.06&&v.curl.filter(d=>d>.025).length>=2);
  const valid=!clearlyPalm&&estimates.some(v=>v.facing>(MOBILE_HAND?.12:.075)&&v.mean>(MOBILE_HAND?-.045:-.075)
-   &&(v.pinch<(MOBILE_HAND?1.12:1.25)||v.curl.filter(d=>d>.015).length>=2));
+   &&(v.pinch<(MOBILE_HAND?1.12:1.85)||v.curl.filter(d=>d>.015).length>=2));
  const hold=!clearlyPalm&&estimates.some(v=>v.facing>.10&&v.mean>-.055&&v.pinch<1.18);
  return {valid,hold,clearlyPalm,score:e.mean,facing:e.facing,pinch:e.pinch,imageDepth:image?.mean,
    worldDepth:metric?.mean};
@@ -782,11 +782,11 @@ function observeHands(result,now){
     const pick={x:(index.x+thumb.x)*.5,y:(index.y+thumb.y)*.5};
     const palmWidth=Math.max(.035,distance(h[5],h[17]));
     const tipGap=distance(h[4],h[8]);
-    const pinchLimit=MOBILE_HAND?Math.max(.103,palmWidth*1.19):Math.min(.13,Math.max(.065,palmWidth*1.55));
+    const pinchLimit=MOBILE_HAND?Math.max(.103,palmWidth*1.19):Math.max(.103,palmWidth*1.85);
     const palmSpan=Math.max(.04,distance(h[0],h[9]));
     return {pick,tipGap,pinch:tipGap<pinchLimit,
-      holding:!!state.pinchStart&&tipGap<pinchLimit*(MOBILE_HAND?1.38:1.32),
-      palmSpan,onFace:near(pick)||near(index,PEEL.padX+.01,PEEL.padY+.01),h,back:MOBILE_HAND?handBackFacing(h,world,aspect):{valid:true,hold:true,clearlyPalm:false,score:0},side:label?.categoryName||label?.displayName};
+      holding:!!state.pinchStart&&tipGap<pinchLimit*(MOBILE_HAND?1.38:1.60),
+      palmSpan,onFace:near(pick)||near(index,PEEL.padX+.01,PEEL.padY+.01),h,back:handBackFacing(h,world,aspect),side:label?.categoryName||label?.displayName};
   });
   if(!choices.length){
     if(state.pinchStart&&now-state.pinchStart.lastSeen<PEEL.missing)return;
