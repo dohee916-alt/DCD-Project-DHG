@@ -421,6 +421,9 @@ function completeHandPeel(){
   if(state.lastPeelAt&&now-state.lastPeelAt<PEEL.cooldown)return;
   state.lastPeelAt=now;
   state.manualPeels++;
+  if(!MOBILE_HAND&&state.pinchStart){
+    state.desktopPeelEnd={point:{...state.pinchStart.lastPoint},origin:{...state.pinchStart.point}};
+  }
   state.pinchReady=false;
   state.pinchStart=null;
   if(state.manualPeels<=2){
@@ -582,7 +585,7 @@ function enter(frame){
  // Preserve the overlapping voices through the choice and gesture scenes.
  if(['AR3','AR3-1','AR4','AR8','AR9','AR10'].includes(frame))
    window.DCD_STIGMA_VOICES?.stop?.();
- state.frame=frame;state.guideSince=0;state.pinchStart=null;state.pinchReady=true;
+ state.frame=frame;state.guideSince=0;state.pinchStart=null;state.pinchReady=true;state.desktopPeelEnd=null;
  if(frame==='AR9'){state.endingMusicEnded=false;state.endingRestarting=false;}
  if(frame==='AR10')state.endingRestarting=false;
  state.root.dataset.arFrame=frame;clearScene();layoutText();
@@ -762,7 +765,7 @@ function handBackFacing(h,world,aspect){
  const clearlyPalm=estimates.some(v=>v.facing>.35&&v.mean<-.10)
    &&!estimates.some(v=>v.facing>.20&&v.mean>.06&&v.curl.filter(d=>d>.025).length>=2);
  const valid=!clearlyPalm&&estimates.some(v=>v.facing>(MOBILE_HAND?.12:.075)&&v.mean>(MOBILE_HAND?-.045:-.075)
-   &&(v.pinch<(MOBILE_HAND?1.12:1.85)||v.curl.filter(d=>d>.015).length>=2));
+   &&(!MOBILE_HAND||v.pinch<1.12||v.curl.filter(d=>d>.015).length>=2));
  const hold=!clearlyPalm&&estimates.some(v=>v.facing>.10&&v.mean>-.055&&v.pinch<1.18);
  return {valid,hold,clearlyPalm,score:e.mean,facing:e.facing,pinch:e.pinch,imageDepth:image?.mean,
    worldDepth:metric?.mean};
@@ -779,13 +782,13 @@ function observeHands(result,now){
   const display=p=>({x:1-p.x,y:p.y});
   const choices=hands.map((h,i)=>({h,label:labels[i]?.[0],world:worlds[i]})).filter(({h})=>h?.length>=21).map(({h,label,world})=>{
     const index=display(h[8]),thumb=display(h[4]);
-    const pick={x:(index.x+thumb.x)*.5,y:(index.y+thumb.y)*.5};
+    const pick=MOBILE_HAND?{x:(index.x+thumb.x)*.5,y:(index.y+thumb.y)*.5}:display({x:[0,5,9,13,17].reduce((sum,k)=>sum+h[k].x,0)/5,y:[0,5,9,13,17].reduce((sum,k)=>sum+h[k].y,0)/5});
     const palmWidth=Math.max(.035,distance(h[5],h[17]));
     const tipGap=distance(h[4],h[8]);
     const pinchLimit=MOBILE_HAND?Math.max(.103,palmWidth*1.19):Math.max(.103,palmWidth*1.85);
     const palmSpan=Math.max(.04,distance(h[0],h[9]));
-    return {pick,tipGap,pinch:tipGap<pinchLimit,
-      holding:!!state.pinchStart&&tipGap<pinchLimit*(MOBILE_HAND?1.38:1.60),
+    return {pick,tipGap,pinch:!MOBILE_HAND||tipGap<pinchLimit,
+      holding:!!state.pinchStart&&(!MOBILE_HAND||tipGap<pinchLimit*1.38),
       palmSpan,onFace:near(pick)||near(index,PEEL.padX+.01,PEEL.padY+.01),h,back:handBackFacing(h,world,aspect),side:label?.categoryName||label?.displayName};
   });
   if(!choices.length){
@@ -832,6 +835,17 @@ function observeHands(result,now){
   }
   if(!hand.pinch&&!hand.holding){
     state.pinchStart=null;state.pinchReady=true;return;
+  }
+  if(!state.pinchReady&&!MOBILE_HAND){
+    // Rearm on a new return toward the face, not on opening the fingers.
+    // Require movement opposite the previous peel to avoid repeat triggers.
+    const end=state.desktopPeelEnd;
+    if(!end||!hand.onFace||!hand.back?.valid)return;
+    const dx=end.point.x-end.origin.x,dy=end.point.y-end.origin.y;
+    const travel=Math.hypot(dx,dy);
+    const returned=travel>0?((end.point.x-hand.pick.x)*dx+(end.point.y-hand.pick.y)*dy)/travel:0;
+    if(returned<Math.max(.004,travel*.45))return;
+    state.pinchReady=true;state.desktopPeelEnd=null;
   }
   if(!state.pinchReady)return;
   if(!state.pinchStart){
