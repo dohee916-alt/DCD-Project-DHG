@@ -15,7 +15,7 @@ const delay=(fn,ms)=>{const timer=setTimeout(()=>{state.stepTimer=state.stepTime
 const stopTimers=()=>{state.stepTimer.forEach(clearTimeout);state.stepTimer=[]};
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const MOBILE_HAND=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/i.test(navigator.userAgent));
-const PEEL=MOBILE_HAND?{dwell:50,missing:950,orientation:850,faceHold:1900,padX:.155,padY:.14,move:.014,moveRatio:.045,out:.0035,outRatio:.015,cooldown:780,faceInterval:105}:{dwell:65,missing:750,orientation:700,faceHold:1500,padX:.135,padY:.125,move:.017,moveRatio:.055,out:.004,outRatio:.018,cooldown:850,faceInterval:80};
+const PEEL=MOBILE_HAND?{dwell:50,missing:950,orientation:850,faceHold:1900,padX:.155,padY:.14,move:.014,moveRatio:.045,out:.0035,outRatio:.015,cooldown:780,faceInterval:105}:{dwell:40,missing:1200,orientation:1100,faceHold:2300,padX:.175,padY:.16,move:.009,moveRatio:.035,out:.0025,outRatio:.010,cooldown:850,faceInterval:80};
 const FIGMA_AR_GROUP_SVG="<svg class=\"ar-group3-figma\" width=\"428\" height=\"912\" viewBox=\"0 0 428 912\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<g style=\"mix-blend-mode:color\"><rect x=\"-16.0001\" y=\"985\" width=\"1100\" height=\"459\" transform=\"rotate(-90 -16.0001 985)\" fill=\"#D83A00\" style=\"fill:#D83A00;fill:color(display-p3 0.8461 0.2256 0.0000);fill-opacity:1;mix-blend-mode:hard-light\"/></g>\n<rect x=\"476\" y=\"942\" width=\"510\" height=\"1010\" transform=\"rotate(-180 476 942)\" fill=\"url(#paint0_linear_861_298)\" style=\"mix-blend-mode:multiply\"/>\n<rect x=\"469\" y=\"944\" width=\"510\" height=\"1010\" transform=\"rotate(-180 469 944)\" fill=\"url(#paint1_linear_861_298)\" style=\"mix-blend-mode:multiply\"/>\n\n<path d=\"M476 1032L-34.0001 1032L-34 -90L476 -90L476 1032Z\" fill=\"url(#paint3_linear_861_298)\" style=\"mix-blend-mode:lighten\"/>\n<defs>\n<linearGradient id=\"paint0_linear_861_298\" x1=\"866.251\" y1=\"1044.36\" x2=\"484.613\" y2=\"1817.82\" gradientUnits=\"userSpaceOnUse\">\n<stop stop-color=\"white\" style=\"stop-color:white;stop-opacity:1;\"/>\n<stop offset=\"0.293269\" stop-color=\"white\" stop-opacity=\"0\" style=\"stop-color:none;stop-opacity:0;\"/>\n<stop offset=\"0.995192\" stop-color=\"#E9A67C\" style=\"stop-color:#E9A67C;stop-color:color(display-p3 0.9134616 0.6507682 0.4874723);stop-opacity:1;\"/>\n</linearGradient>\n<linearGradient id=\"paint1_linear_861_298\" x1=\"859.251\" y1=\"1046.36\" x2=\"445.833\" y2=\"1084.81\" gradientUnits=\"userSpaceOnUse\">\n<stop stop-color=\"white\" style=\"stop-color:white;stop-opacity:1;\"/>\n<stop offset=\"0.293269\" stop-color=\"white\" stop-opacity=\"0\" style=\"stop-color:none;stop-opacity:0;\"/>\n<stop offset=\"0.995192\" stop-color=\"#E59B73\" style=\"stop-color:#E59B73;stop-color:color(display-p3 0.8990384 0.6068510 0.4495192);stop-opacity:1;\"/>\n</linearGradient>\n<linearGradient id=\"paint2_linear_861_298\" x1=\"852.251\" y1=\"1052.36\" x2=\"399.619\" y2=\"1080.51\" gradientUnits=\"userSpaceOnUse\">\n<stop stop-color=\"white\" style=\"stop-color:white;stop-opacity:1;\"/>\n<stop offset=\"0.293269\" stop-color=\"white\" stop-opacity=\"0\" style=\"stop-color:none;stop-opacity:0;\"/>\n<stop offset=\"0.995192\" stop-color=\"#9E4F00\" style=\"stop-color:#9E4F00;stop-color:color(display-p3 0.6196 0.3098 0.0000);stop-opacity:1;\"/>\n</linearGradient>\n<linearGradient id=\"paint3_linear_861_298\" x1=\"85.7484\" y1=\"839.639\" x2=\"467.387\" y2=\"66.1786\" gradientUnits=\"userSpaceOnUse\">\n<stop stop-color=\"white\" stop-opacity=\"0.8\" style=\"stop-color:white;stop-opacity:0.8;\"/>\n<stop offset=\"0.293269\" stop-color=\"white\" stop-opacity=\"0\" style=\"stop-color:none;stop-opacity:0;\"/>\n<stop offset=\"0.995192\" stop-color=\"#9E2A00\" stop-opacity=\"0\" style=\"stop-color:none;stop-opacity:0;\"/>\n</linearGradient>\n</defs>\n</svg>\n";
 function markup(){
  return '<div class="ar-immersive" data-ar-frame="AR3">'+
@@ -761,8 +761,8 @@ function handBackFacing(h,world,aspect){
  const estimates=[metric,image].filter(Boolean);
  const clearlyPalm=estimates.some(v=>v.facing>.35&&v.mean<-.10)
    &&!estimates.some(v=>v.facing>.20&&v.mean>.06&&v.curl.filter(d=>d>.025).length>=2);
- const valid=!clearlyPalm&&estimates.some(v=>v.facing>.12&&v.mean>-.045
-   &&(v.pinch<1.12||v.curl.filter(d=>d>.015).length>=2));
+ const valid=!clearlyPalm&&estimates.some(v=>v.facing>(MOBILE_HAND?.12:.075)&&v.mean>(MOBILE_HAND?-.045:-.075)
+   &&(v.pinch<(MOBILE_HAND?1.12:1.25)||v.curl.filter(d=>d>.015).length>=2));
  const hold=!clearlyPalm&&estimates.some(v=>v.facing>.10&&v.mean>-.055&&v.pinch<1.18);
  return {valid,hold,clearlyPalm,score:e.mean,facing:e.facing,pinch:e.pinch,imageDepth:image?.mean,
    worldDepth:metric?.mean};
@@ -782,7 +782,7 @@ function observeHands(result,now){
     const pick={x:(index.x+thumb.x)*.5,y:(index.y+thumb.y)*.5};
     const palmWidth=Math.max(.035,distance(h[5],h[17]));
     const tipGap=distance(h[4],h[8]);
-    const pinchLimit=Math.max(MOBILE_HAND?.103:.097,palmWidth*(MOBILE_HAND?1.19:1.13));
+    const pinchLimit=MOBILE_HAND?Math.max(.103,palmWidth*1.19):Math.min(.12,Math.max(.022,palmWidth*1.35));
     const palmSpan=Math.max(.04,distance(h[0],h[9]));
     return {pick,tipGap,pinch:tipGap<pinchLimit,
       holding:!!state.pinchStart&&tipGap<pinchLimit*(MOBILE_HAND?1.38:1.32),
@@ -809,7 +809,7 @@ function observeHands(result,now){
   }
   // Keep the currently gripping hand; never switch to another candidate
   // merely because the original hand temporarily turns edge-on.
-  const hand=state.pinchStart?choices.find(c=>c.side&&c.side===state.pinchStart.side&&distance(c.pick,state.pinchStart.lastPoint)<.32)||choices.find(c=>distance(c.pick,state.pinchStart.lastPoint)<(MOBILE_HAND?.22:.18)):choices.find(c=>c.back?.valid&&c.onFace&&c.pinch)||choices.find(c=>c.back?.valid);
+  const hand=state.pinchStart?choices.find(c=>c.side&&c.side===state.pinchStart.side&&distance(c.pick,state.pinchStart.lastPoint)<.32)||choices.find(c=>distance(c.pick,state.pinchStart.lastPoint)<(MOBILE_HAND?.22:.24)):choices.find(c=>c.back?.valid&&c.onFace&&c.pinch)||choices.find(c=>c.back?.valid);
   if(state.root){const e=(hand||choices[0])?.back;state.root.dataset.handFacing=e?.valid?'back-pinch':'rejected';state.root.dataset.handDepth=e?e.score.toFixed(3):'unknown';}
   if(!hand){if(state.pinchStart&&now-state.pinchStart.lastSeen<PEEL.missing)return;state.pinchStart=null;if(choices.every(c=>!c.pinch))state.pinchReady=true;return;}
   // Palm facing the camera must not advance or complete a peel.
@@ -868,7 +868,7 @@ async function loadHandWhenNeeded(session){
    for(const delegate of mobile?['CPU','GPU']:['GPU','CPU']){
      try{model=await m.HandLandmarker.createFromOptions(vision,{
        baseOptions:{modelAssetPath:MODEL_ROOT+'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},
-       runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:MOBILE_HAND?.38:.42,minHandPresenceConfidence:MOBILE_HAND?.38:.42,minTrackingConfidence:MOBILE_HAND?.38:.42
+       runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:MOBILE_HAND?.38:.28,minHandPresenceConfidence:MOBILE_HAND?.38:.28,minTrackingConfidence:MOBILE_HAND?.38:.30
      });break;}catch(error){lastError=error;}
    }
    if(!model)throw lastError||Error('Hand model unavailable');
